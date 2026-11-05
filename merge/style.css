@@ -218,6 +218,50 @@ html.nav-split .nav .brand, html.nav-split .nav .links { color: var(--paper); tr
   .deck .slide .eyebrow, .deck .slide .more { font-size: 2.3cqw; } .deck .slide .bar { font-size: 2.6cqw; } .deck .slide .bar .name { font-size: 2.8cqw; } .deck .slide .dots i { width: 1.8cqw; height: 1.8cqw; }
   .deck .hud { font-size: 2.4cqw; }
 }
+/* the desktop under the previews (DOOR in content.js): a window frame over the strip whose ✕ is red, the classic teal desktop
+   behind it, and two grey dialogs (the door, the "no"), in the bevels of the period; everything in cqw of the screen */
+.deck .tbar { position: absolute; left: 0; right: 0; top: 0; z-index: 4; height: 3.4cqw; display: flex; align-items: center; justify-content: space-between; padding: 0 .5cqw 0 1.2cqw; background: linear-gradient(90deg, #000080, #1084D0); color: #fff; font: 700 1.35cqw/1 Tahoma, "MS Sans Serif", var(--sans); letter-spacing: .02em; }
+.deck .tbar .wb3 { display: flex; gap: .25cqw; }
+.deck .tbar .wb3 i, .deck .tbar .x { width: 2.6cqw; height: 2.4cqw; display: grid; place-items: center; background: #C0C0C0; color: #000; border: 0; padding: 0; font: 700 1.3cqw/1 Tahoma, "MS Sans Serif", var(--sans); font-style: normal; box-shadow: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #DFDFDF; }
+.deck .tbar .x { background: #C8392B; color: #fff; cursor: pointer; margin-left: .3cqw; }
+.deck .tbar .x:hover { background: #E04B3B; }
+.deck .tbar .x:active { box-shadow: inset 1px 1px #000, inset -1px -1px #fff; }
+.deck .desk { position: absolute; inset: 0; z-index: 5; background: #008080; color: #fff; font-family: Tahoma, "MS Sans Serif", var(--sans); font-size: 1.35cqw; user-select: none; -webkit-user-select: none; cursor: default; }
+.deck .desk[hidden], .deck .desk .win[hidden] { display: none; }
+.deck.desk-on:active { cursor: default; }
+.deck .desk .icons { position: absolute; left: 2cqw; top: 2cqw; display: flex; flex-direction: column; gap: 2cqw; }
+.deck .desk .ico { width: 12cqw; padding: .4cqw; border: 0; background: none; color: #fff; font: inherit; line-height: 1.2; display: flex; flex-direction: column; align-items: center; gap: .6cqw; cursor: pointer; text-align: center; }
+.deck .desk .ico i { display: block; width: 4.6cqw; height: 4.6cqw; }
+.deck .desk .ico i svg, .deck .desk .win .row i svg { width: 100%; height: 100%; display: block; }
+.deck .desk .ico span { padding: .1cqw .4cqw; }
+.deck .desk .ico.sel span, .deck .desk .ico:focus-visible span { background: #000080; outline: 1px dotted #fff; outline-offset: -1px; }
+.deck .desk .ico:focus-visible { outline: none; }
+.deck .desk .task { position: absolute; left: 0; right: 0; bottom: 0; height: 4cqw; background: #C0C0C0; box-shadow: inset 0 1px #fff, 0 -1px #808080; display: flex; align-items: center; justify-content: space-between; padding: 0 .5cqw; color: #000; }
+.deck .desk .start { display: flex; align-items: center; gap: .6cqw; padding: 0 1cqw; height: 3cqw; font-weight: 700; box-shadow: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #DFDFDF; }
+.deck .desk .start i { width: 1.6cqw; height: 1.6cqw; background: linear-gradient(#D63B2F, #D63B2F) 0 0 / 50% 50% no-repeat, linear-gradient(#3C9B36, #3C9B36) 100% 0 / 50% 50% no-repeat, linear-gradient(#2E69C8, #2E69C8) 0 100% / 50% 50% no-repeat, linear-gradient(#E6B422, #E6B422) 100% 100% / 50% 50% no-repeat; }
+.deck .desk .tray { height: 3cqw; padding: 0 1.2cqw; display: grid; place-items: center; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff; }
+.deck .desk .win { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); width: 46cqw; padding: .3cqw; background: #C0C0C0; color: #000; box-shadow: inset -1px -1px #000, inset 1px 1px #DFDFDF, inset -2px -2px #808080, inset 2px 2px #fff, .6cqw .6cqw 0 rgba(0,0,0,.25); }
+.deck .desk .win.err { width: 34cqw; }
+.deck .desk .win .wt { display: flex; align-items: center; justify-content: space-between; height: 2.8cqw; padding: 0 .3cqw 0 .8cqw; background: linear-gradient(90deg, #000080, #1084D0); color: #fff; font-weight: 700; }
+.deck .desk .win .wt .x { width: 2.2cqw; height: 2cqw; padding: 0; border: 0; background: #C0C0C0; color: #000; font: 700 1.2cqw/1 inherit; box-shadow: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #DFDFDF; cursor: pointer; }
+.deck .desk .win .wb { margin: 0; padding: 1.6cqw 1.6cqw 1.4cqw; display: grid; gap: 1.4cqw; }
+.deck .desk .win .row { display: flex; gap: 1.4cqw; align-items: center; }
+.deck .desk .win .row i { width: 4cqw; height: 4cqw; flex: none; }
+.deck .desk .win .row p { margin: 0; line-height: 1.35; }
+.deck .desk .win label { display: flex; align-items: center; gap: 1cqw; }
+.deck .desk .win input { flex: 1; min-width: 0; height: 2.8cqw; padding: 0 .6cqw; border: 0; border-radius: 0; background: #fff; color: #000; font: inherit; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff, inset 2px 2px #000, inset -2px -2px #DFDFDF; outline: none; }
+.deck .desk .win .btns { display: flex; justify-content: flex-end; gap: .8cqw; }
+.deck .desk .win .btns button { min-width: 9cqw; height: 3cqw; padding: 0 1cqw; border: 0; background: #C0C0C0; color: #000; font: inherit; box-shadow: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #DFDFDF; cursor: pointer; }
+.deck .desk .win .btns button:active { box-shadow: inset 1px 1px #000, inset -1px -1px #fff; }
+.deck .desk .win .btns button:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+.deck .desk .win .btns button:disabled { color: #808080; cursor: wait; }
+@container (max-width: 560px) {
+  .deck .tbar { height: 6cqw; font-size: 2.6cqw; padding-left: 1.6cqw; } .deck .tbar .wb3 i, .deck .tbar .x { width: 5cqw; height: 4.6cqw; font-size: 2.6cqw; }
+  .deck .desk { font-size: 2.8cqw; } .deck .desk .icons { gap: 3cqw; } .deck .desk .ico { width: 20cqw; } .deck .desk .ico i { width: 9cqw; height: 9cqw; }
+  .deck .desk .task { height: 8cqw; } .deck .desk .start { height: 6cqw; } .deck .desk .start i { width: 3cqw; height: 3cqw; } .deck .desk .tray { height: 6cqw; }
+  .deck .desk .win { width: 78cqw; } .deck .desk .win.err { width: 64cqw; } .deck .desk .win .wt { height: 5.6cqw; } .deck .desk .win .wt .x { width: 4.4cqw; height: 4cqw; font-size: 2.4cqw; }
+  .deck .desk .win .wb { padding: 3cqw; gap: 2.6cqw; } .deck .desk .win .row i { width: 8cqw; height: 8cqw; } .deck .desk .win input { height: 5.6cqw; } .deck .desk .win .btns button { min-width: 18cqw; height: 6cqw; }
+}
 
 /* ───────── statements (paper): Léo's section title papers ───────── */
 .st { min-height: 100vh; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); padding-inline: var(--gutter); align-items: center; }

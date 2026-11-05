@@ -118,6 +118,12 @@ export const THEMES = {
 // the hold lasts (projects − 1) screens: one screen of scroll slides the strip one preview to the left; `exit` = screens of descent
 // past the desk before the value statement. z = 0.7 keeps the body in front of the pier (its face is at z −0.1).
 export const DECK = { z: 0.7, entry: 0.5, exit: 1.5, box: { desktop: [-0.9, 0.28, -0.6, 0.6], mobile: [-0.9, 0.9, -0.05, 0.8] }, bezel: 0.22, depth: 0.55, beige: 0xD8CDB4, dark: 0x2A2A2E };
+// The desktop under the previews (Kay, 2026-11-04: "像一个彩蛋一样"): the screen's red ✕ closes the analytics, a classic desktop is
+// behind them, and the folder is the door to her apply agent. The password goes to the app itself, never checked here (nothing
+// of it in this repo): `link` is the file kookytiger.github.io/apply forwards with, the app's address on her own network; from
+// anywhere else the app answers nothing within `wait` ms and the door says `denied` to whoever is typing.
+export const DOOR = { title: 'Analytics & Strategy', folder: 'the three letter j word', app: 'Apply Agent', line: ['RESTRICTED AREA.', 'Authorized personnel only.'], denied: 'Access denied.',
+  icons: { pc: 'My Computer', bin: 'Recycle Bin', an: 'Analytics' }, link: 'https://kookytiger.github.io/apply/link.json', wait: 2500 };
 export const CARD_ART = 'photo';                                     // 'sil' = ink silhouette cut from the photo · 'photo' = the colour cut-out itself
 export const SCREEN_PER_CARD = 1.0;                                // vh per card inside a window
 export const SHORE_TEXT_AT = LAND_AT;                               // shore statement centre, in screens into the meadow window: = the landing, so the words arrive with the tiger

@@ -54,6 +54,10 @@ Layout at 1440×900 with the lineup of 2026-10-01 (4 · 3 · 4 — it moves with
 - **Deploy**: commit to `main` and `git push origin main`; Pages rebuilds in about a minute. Kay pushes herself (SSH key).
 - Commit messages: end with a `Co-Authored-By: Claude …` line.
 
+## The desktop behind the analytics (Kay, 2026-11-04: "像一个彩蛋一样")
+
+The floor-03 computer's screen wears a classic window frame over the previews ("Analytics & Strategy", `_ □` and a red ✕, `.deck .tbar`). The ✕ closes the analytics and a classic teal desktop is behind it (`.deck .desk`: My Computer, Recycle Bin, Analytics, which brings the previews back, and the folder `the three letter j word`; a taskbar with Start and the real time; `DOOR` in `content.js` holds every word). The folder (double-click; one tap on a phone) opens the door: a grey dialog, "RESTRICTED AREA. Authorized personnel only.", a Password box, OK / Cancel. The password is never checked here and nothing of it is in this repo: when the folder opens, the page reads `DOOR.link` (the file kookytiger.github.io/apply forwards with: her apply agent's address on her own network, same origin as this site) and asks that address for `/login` (`no-cors`, `DOOR.wait` ms); a reply of any kind means she is on her network and OK posts the password as a plain form to the app's `/api/login`, which answers with its board (or its sign-in page and the reason); no reply (anyone else) and OK shows "Access denied." with a ding, as often as they like. While the desktop is up the strip's controls (← →, drag, horizontal wheel) are off; the camera's hold in front of the computer is unchanged; a reload brings the previews back. The app's side is in apply-agent (`web/app/api/login/route.ts`, the form path).
+
 ## Open todo (2026-09-27)
 
 1. Photos still needed (see `assets/projects/README.md`): giftme, onebirth, austin, alv, yello, amg. The No-Tip-Clip source is 315px — a bigger photo would be sharper. Placeholder SVG silhouettes show until then (they read as pale blobs in the dark rooms; fine for now).

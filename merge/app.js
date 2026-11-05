@@ -8,7 +8,7 @@
 //   each state is a function of (scroll phase) → pose, exactly like `action.time = f(scroll)`.
 import * as THREE from './vendor/three.module.min.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
-import { CATS, SIL, PIECES, SECTIONS, TITLE_SCREENS, VALUE_SCREENS, THEMES, CARD_ART, SCREEN_PER_CARD, SHORE_TEXT_AT, INTRO_SCREENS, MEADOW_SCREENS, LAND_AT, RATE, CAMERA, TIGER, LEDGE_X, DECK, COPY, ARCHIVE, MOUSE, MOTION, SKY, LIGHT, OPENING, LIGHTS, FLOOR_STYLE, WEAR, REWARD, ALLEY } from './content.js';
+import { CATS, SIL, PIECES, SECTIONS, TITLE_SCREENS, VALUE_SCREENS, THEMES, CARD_ART, SCREEN_PER_CARD, SHORE_TEXT_AT, INTRO_SCREENS, MEADOW_SCREENS, LAND_AT, RATE, CAMERA, TIGER, LEDGE_X, DECK, COPY, ARCHIVE, MOUSE, MOTION, SKY, LIGHT, OPENING, LIGHTS, FLOOR_STYLE, WEAR, REWARD, ALLEY, DOOR } from './content.js';
 import { WRITEUPS, WRITEUP_LIB, TOOL_ICONS, SITE_TEXT } from './writeups.js';
 import { renderWriteup, wuView } from './writeup-view.js';
 
@@ -168,6 +168,23 @@ if (deckIdx >= 0) { const sec = SECTIONS[deckIdx], n = sec.pieces.length;
   deckEl.innerHTML = `<div class="screen" style="--n:${n}"><div class="strip" id="deck-strip">${sec.pieces.map((pi, j) => { const p = PIECES[pi]; return `<article class="slide" data-p="${pi}" data-j="${j}"><div class="in" role="button" tabindex="0" aria-label="Open ${p.name}"><div class="bar mono"><span class="dots"><i></i><i></i><i></i></span><span class="name">${p.name}</span><span>${catName(p)}</span></div><div class="body"><figure>${cardArt(p)}</figure>${projText(p, pi)}</div></div></article>`; }).join('')}</div>
     <div class="hud mono"><span id="deck-n">01 / ${String(n).padStart(2, '0')}</span><span class="track"><i id="deck-bar"></i></span><span class="keys">← → · drag</span></div>
     <div class="crt" id="deck-crt" aria-hidden="true"><i class="t"></i><i class="b"></i><i class="ln"></i></div></div>`; }
+// the desktop under the previews (DOOR in content.js): the window frame's red ✕ over the strip, the desktop (icons, taskbar), the
+// door (a password dialog) and the "no" behind it. Pixel icons, drawn here so the site stays one file.
+const ICO = {
+  pc: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#C0C0C0" d="M1 1h14v10H1z"/><path fill="#000080" d="M3 3h10v6H3z"/><path fill="#808080" d="M5 11h6v2H5zM3 13h10v2H3z"/></svg>',
+  bin: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#C0C0C0" d="M3 4h10v11H3z"/><path fill="#808080" d="M2 2h12v2H2zM5 6h1v7H5zM8 6h1v7H8zM11 6h1v7h-1z"/></svg>',
+  an: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#C0C0C0" d="M1 1h14v14H1z"/><path fill="#000080" d="M1 1h14v3H1z"/><path fill="#008000" d="M3 11h2v3H3zM6 8h2v6H6zM9 10h2v4H9zM12 6h2v8h-2z"/></svg>',
+  j: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#C8A000" d="M1 3h5l1 1h8v10H1z"/><path fill="#FFE97F" d="M1 6h14v8H1z"/></svg>',
+  lock: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#808080" d="M5 7V5a3 3 0 0 1 6 0v2h-2V5a1 1 0 0 0-2 0v2z"/><path fill="#FFD700" d="M3 7h10v8H3z"/><path fill="#111" d="M7 10h2v3H7z"/></svg>',
+  no: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#E00000"/><path stroke="#fff" stroke-width="2" d="M5 5l6 6M11 5l-6 6"/></svg>',
+};
+if (deckIdx >= 0) { const scr = deckEl.querySelector('.screen'), ico = (k, t) => `<button class="ico" type="button" data-ico="${k}"><i>${ICO[k]}</i><span>${t}</span></button>`;
+  scr.insertAdjacentHTML('afterbegin', `<div class="tbar"><span>${DOOR.title}</span><span class="wb3"><i>_</i><i>□</i><button class="x" type="button" aria-label="Close ${DOOR.title}">✕</button></span></div>`);
+  scr.insertAdjacentHTML('beforeend', `<div class="desk" id="desk" hidden><div class="icons">${ico('pc', DOOR.icons.pc)}${ico('bin', DOOR.icons.bin)}${ico('an', DOOR.icons.an)}${ico('j', DOOR.folder)}</div>
+    <div class="win" id="door" hidden role="dialog" aria-labelledby="door-t"><div class="wt"><span id="door-t">${DOOR.folder}</span><button class="x" type="button" data-door="close" aria-label="Close">✕</button></div>
+      <form class="wb" id="door-f" autocomplete="off"><div class="row"><i>${ICO.lock}</i><p><b>${DOOR.line[0]}</b><br>${DOOR.line[1]}</p></div><label><span>Password:</span><input type="password" name="password" id="door-pw" autocomplete="off"></label><div class="btns"><button type="submit" id="door-ok">OK</button><button type="button" data-door="close">Cancel</button></div></form></div>
+    <div class="win err" id="denied" hidden role="alertdialog" aria-labelledby="denied-t"><div class="wt"><span>${DOOR.app}</span><button class="x" type="button" data-door="closeErr" aria-label="Close">✕</button></div><div class="wb"><div class="row"><i>${ICO.no}</i><p id="denied-t">${DOOR.denied}</p></div><div class="btns"><button type="button" data-door="closeErr">OK</button></div></div></div>
+    <div class="task"><span class="start"><i></i>Start</span><span class="tray"><span id="desk-clock"></span></span></div></div>`); }
 // the opening's title card and the lift's floor display (fixed overlays, filled from the same copy)
 const mi = (x) => `<span class="mi">${x}</span>`;
 $('titlecard').innerHTML = `<p class="tc0 mono">${mi(COPY.nav.sub || '')}</p><p class="tc1">${mi(COPY.nav.name)}</p><p class="tc2 mono">${mi(COPY.nav.tagline || '')}</p>`;
@@ -261,6 +278,7 @@ window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePanel()
 // the screen's own controls (floor 03): ← → keys, horizontal wheel / trackpad, drag — each maps onto page scroll, which drives the strip
 const deckStrip = deckIdx >= 0 ? $('deck-strip') : null;
 let deckLive = false; deckEl.inert = true;                        // nothing on a black screen can be hovered, clicked or tabbed to
+let deskOn = false;                                               // the desktop is up (the previews closed): no slide controls
 function deckLock() { const v = panelOpen || !deckLive; if (deckEl.inert !== v) deckEl.inert = v; }
 if (deckIdx >= 0) { const lo = () => world.hold.s0 * vh, hi = () => (world.hold.s0 + world.hold.len) * vh;
   const toSlide = (k) => (REW.autoUntil = performance.now() / 1000 + 1.2, lenis.scrollTo((world.hold.s0 + clamp(k, 0, world.hold.len)) * vh, { duration: 0.9, easing: (t) => 1 - Math.pow(1 - t, 4) }));
@@ -268,15 +286,40 @@ if (deckIdx >= 0) { const lo = () => world.hold.s0 * vh, hi = () => (world.hold.
   deckEl.addEventListener('scroll', (e) => { const el = e.target; if (el.scrollLeft || el.scrollTop) { el.scrollLeft = 0; el.scrollTop = 0; } }, true);
   deckEl.addEventListener('focusin', (e) => { const sl = e.target.closest?.('.slide'); if (sl && !panelOpen && e.target.matches(':focus-visible')) toSlide(+sl.dataset.j); });   // keyboard focus only: a click opens it where it is
   const cur = () => Math.round(scroll / vh - world.hold.s0);
-  window.addEventListener('keydown', (e) => { if (!T.deckOn || panelOpen) return; if (e.key === 'ArrowRight') { e.preventDefault(); toSlide(cur() + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); toSlide(cur() - 1); } });
-  deckEl.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 2) return; e.preventDefault(); lenis.scrollTo(clamp((lenis.targetScroll ?? scroll) + e.deltaX * 1.5, lo(), hi())); }, { passive: false });
+  window.addEventListener('keydown', (e) => { if (!T.deckOn || panelOpen || deskOn) return; if (e.key === 'ArrowRight') { e.preventDefault(); toSlide(cur() + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); toSlide(cur() - 1); } });
+  deckEl.addEventListener('wheel', (e) => { if (deskOn || Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 2) return; e.preventDefault(); lenis.scrollTo(clamp((lenis.targetScroll ?? scroll) + e.deltaX * 1.5, lo(), hi())); }, { passive: false });
   let drag = null;
-  deckEl.addEventListener('pointerdown', (e) => { if (e.button !== 0 || panelOpen) return; drag = { x: e.clientX, s: scroll, moved: false, id: e.pointerId }; });
+  deckEl.addEventListener('pointerdown', (e) => { if (e.button !== 0 || panelOpen || deskOn) return; drag = { x: e.clientX, s: scroll, moved: false, id: e.pointerId }; });
   // capture only once it is a drag (capturing on pointerdown would retarget the click away from the preview)
   deckEl.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x; if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; deckEl.setPointerCapture(drag.id); } if (drag.moved) lenis.scrollTo(clamp(drag.s - dx / Math.max(deckEl.clientWidth, 1) * vh, lo(), hi()), { immediate: true }); });
   const endDrag = () => { if (!drag) return; if (drag.moved) { toSlide(cur()); deckEl.dataset.dragged = '1'; setTimeout(() => { delete deckEl.dataset.dragged; }, 60); } drag = null; };
   deckEl.addEventListener('pointerup', endDrag); deckEl.addEventListener('pointercancel', endDrag);
   deckEl.addEventListener('click', (e) => { if (deckEl.dataset.dragged) { e.stopPropagation(); e.preventDefault(); } }, true); }
+// the desktop (DOOR): ✕ brings it up, its Analytics icon brings the previews back, the folder opens the door. The app checks the
+// password; this page only asks whether the app can be reached: its address is the one kookytiger.github.io/apply forwards to,
+// and a reply of any kind within DOOR.wait (on her own network) opens the way, none (anywhere else) shuts it. One probe per visit.
+if (deckIdx >= 0) { const desk = $('desk'), door = $('door'), denied = $('denied'), pw = $('door-pw'), ok = $('door-ok'), icons = desk.querySelector('.icons'); let probe = null, sel = null;
+  const setDesk = (on) => { if (on === deskOn) return; deskOn = on; desk.hidden = !on; deckEl.classList.toggle('desk-on', on); if (!on) door.hidden = denied.hidden = true; };
+  deckEl.querySelector('.tbar .x').addEventListener('click', () => setDesk(true));
+  const clock = $('desk-clock'), tick = () => { clock.textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }; tick(); setInterval(tick, 20000);
+  const reach = () => probe ||= (async () => { const ac = new AbortController(), t = setTimeout(() => ac.abort(), DOOR.wait);
+    try { const url = String((await (await fetch(DOOR.link, { cache: 'no-store', signal: ac.signal })).json()).url || '').replace(/\/$/, ''); if (!/^https:\/\/[\w.-]+$/.test(url)) return '';
+      await fetch(url + '/login', { mode: 'no-cors', cache: 'no-store', signal: ac.signal }); return url; } catch { return ''; } finally { clearTimeout(t); } })();
+  // the classic "ding" (a short triad), after her click so browsers allow it
+  const ding = () => { try { const ac = new (window.AudioContext || window.webkitAudioContext)(), t0 = ac.currentTime;
+    [523, 659, 784].forEach((hz, i) => { const o = ac.createOscillator(), g = ac.createGain(), at = t0 + i * 0.06; o.type = 'square'; o.frequency.value = hz; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.06, at + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.25); o.connect(g).connect(ac.destination); o.start(at); o.stop(at + 0.3); }); } catch { /* silence is fine */ } };
+  const openDoor = () => { denied.hidden = true; door.hidden = false; pw.value = ''; reach(); setTimeout(() => pw.focus(), 30); };
+  const showDenied = () => { door.hidden = true; denied.hidden = false; ding(); setTimeout(() => denied.querySelector('.btns button').focus(), 30); };
+  const open = (k) => { if (k === 'an') setDesk(false); else if (k === 'j') openDoor(); };
+  const coarse = matchMedia('(hover: none)').matches;              // a phone: one tap opens (no double-click there)
+  icons.addEventListener('click', (e) => { const b = e.target.closest('.ico'); if (!b) return; sel?.classList.remove('sel'); sel = b; b.classList.add('sel'); if (coarse) open(b.dataset.ico); });
+  icons.addEventListener('dblclick', (e) => { const b = e.target.closest('.ico'); if (b) open(b.dataset.ico); });
+  desk.addEventListener('keydown', (e) => { const b = e.target.closest?.('.ico'); if (e.key === 'Enter' && b) { e.preventDefault(); open(b.dataset.ico); } else if (e.key === 'Escape') door.hidden = denied.hidden = true; });
+  desk.addEventListener('click', (e) => { const a = e.target.closest('[data-door]')?.dataset.door; if (a === 'close') door.hidden = true; else if (a === 'closeErr') denied.hidden = true; });
+  $('door-f').addEventListener('submit', async (e) => { e.preventDefault(); if (ok.disabled) return; ok.disabled = true; ok.textContent = '…'; const url = await reach(); ok.disabled = false; ok.textContent = 'OK';
+    if (!url) return showDenied();
+    // the real sign-in: a plain form the app answers with its board, or with its own sign-in page and the reason
+    const f = document.createElement('form'); f.method = 'post'; f.action = url + '/api/login'; const i = document.createElement('input'); i.type = 'hidden'; i.name = 'password'; i.value = pw.value; f.appendChild(i); document.body.appendChild(f); f.submit(); }); }
 
 // ───────────────────────── Text grammar (Léo): masked lines; statements char by char ─────────────────────────
 const texts = [];
