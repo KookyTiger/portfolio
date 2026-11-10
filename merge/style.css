@@ -526,3 +526,62 @@ body.resizing { cursor: col-resize; user-select: none; -webkit-user-select: none
 .st .big { position: relative; }
 .window.dark .glow, .window.dark .glow-c { --glow: #FFF6E6; }
 @media (hover: none) { .glow, .glow-c .char { background-image: none; -webkit-text-fill-color: currentColor; } }
+
+/* ───────── the five floors (Kay, 2026-11-10) ───────── */
+/* the AI mark: a project made with an AI tool says so beside its name (every floor but the first, which is all AI); what the tool did is in the hover words */
+.card .label .ai, .slide .ai { margin: 2px 0 0; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; overflow: hidden; padding-bottom: .08em; }
+.card .label .ai .mi { transition-delay: .14s; }
+.card .ai i, .slide .ai i { display: inline-block; width: .5em; height: 1.05em; margin-right: .6em; vertical-align: -.16em; background: var(--tiger); animation: caret 1.05s steps(2, jump-none) infinite; }
+.slide .ai { margin: -4px 0 10px; }
+.card .ailine { margin: 8px 0 0; font-size: 13px; line-height: 1.4; max-width: 30ch; padding-left: 10px; border-left: 2px solid var(--tiger); }
+.window.dark .card .ai, .window.dark .card .ailine { color: var(--paper); }
+
+/* floor 01, the blank page: the room arrives black and the white floods in (--arr 0→1, set per frame on the window); its words are paper
+   while it is black and ink once it is white, the way the opening's line was */
+.window[data-theme="page"] { --arr: 1; --pg: color-mix(in srgb, var(--paper) calc((1 - var(--arr)) * 100%), var(--ink)); }
+.window[data-theme="page"] .card .text, .window[data-theme="page"] .card .eyebrow .n, .window[data-theme="page"] .card .label .eyebrow span, .window[data-theme="page"] .card .take, .window[data-theme="page"] .card .more, .window[data-theme="page"] .value-text { color: var(--pg); }
+.window[data-theme="page"] .card .label, .window[data-theme="page"] .card .detail { text-shadow: none; }
+.window[data-theme="page"] .value-text.halo::before { display: none; }
+/* the prompt: a line Kay gave the agent, typed by scroll (app.js moves the letters from .pr, still unseen, to .pt); the caret is the tiger's orange */
+.card .pline { position: relative; margin: 0 0 16px; font-size: 12.5px; line-height: 1.55; letter-spacing: .01em; text-transform: none; max-width: 44ch; color: var(--pg, var(--ink)); opacity: 0; transition: opacity .25s ease; }
+.card .pline.typing { opacity: 1; }
+.card .pline .ps { margin-right: .7em; color: var(--tiger); font-weight: 700; }
+.card .pline .pr { visibility: hidden; }
+.card .pline .caret { display: inline-block; width: 0; height: 1.1em; vertical-align: -.2em; position: relative; }
+.card .pline .caret::after { content: ""; position: absolute; left: 1px; top: 0; width: .56em; height: 100%; background: var(--tiger); }
+.card .pline.done .caret::after { animation: caret 1.05s steps(2, jump-none) infinite; }
+/* …then the object comes back like a result, row by row (--ret steps 0→1), out of nothing: no shadow before there is an object */
+.card.show-prompt { --ret: 1; }
+.card.show-prompt figure img, .card.show-prompt figure svg { clip-path: inset(-12% -12% calc((1 - var(--ret)) * 112% - 12%) -12%); opacity: 1; }
+.card.show-prompt figure::after { opacity: calc(var(--ret) * var(--ret)); }
+.card.show-prompt figure { opacity: calc(min(1, var(--ret) * 8) * (1 - var(--dim, 0) * .4)); }
+.card.show-prompt figcaption { display: none; }
+
+/* floor 05, the atelier: the piece is taped to the wall — two strips on its own top edge (--ax/--ay, --bx/--by: % of the figure, read from
+   the cut-out), pressed on as it reaches the middle (--tp 0→1); on hover one strip lets go, the sheet swings, and its underdrawing shows */
+.card.show-tape { --tp: 1; --drop: 3px 7px 9px rgba(40,34,24,.24); }
+.card.show-tape figure::after { display: none; }
+.card.show-tape figure .sheet { position: absolute; inset: 0; transform-origin: calc(var(--ax, 20) * 1%) calc(var(--ay, 4) * 1%); transition: transform .8s cubic-bezier(.4,0,0,1); }
+.card.show-tape figure img.line { position: absolute; inset: 0; z-index: 0; opacity: 0; filter: none; transition: opacity .5s ease; }
+.card.show-tape figure img.part { transition: transform .7s cubic-bezier(.4,0,0,1), opacity .5s ease; }
+.card.show-tape figure .tp { position: absolute; z-index: 3; left: calc(var(--ax, 20) * 1%); top: calc(var(--ay, 4) * 1%); width: 62px; height: 21px; margin: -11px 0 0 -31px; pointer-events: none;
+  background: linear-gradient(rgba(233,222,186,.9), rgba(226,213,172,.86)); filter: drop-shadow(0 1px 1.5px rgba(40,34,24,.28));
+  clip-path: polygon(0 12%, 4% 0, 8% 14%, 12% 2%, 16% 12%, 100% 0, 97% 16%, 100% 32%, 96% 50%, 100% 68%, 97% 84%, 100% 100%, 15% 90%, 11% 100%, 7% 88%, 3% 100%, 0 86%, 3% 60%, 0 40%);
+  opacity: var(--tp); transform: rotate(-17deg) translate3d(0, calc((1 - var(--tp)) * -16px), 0) scale(calc(1.35 - var(--tp) * .35)); transition: transform .6s cubic-bezier(.4,0,0,1); }
+.card.show-tape figure .tp.b { left: calc(var(--bx, 80) * 1%); top: calc(var(--by, 4) * 1%); transform: rotate(13deg) translate3d(0, calc((1 - var(--tp)) * -16px), 0) scale(calc(1.35 - var(--tp) * .35)); transform-origin: 85% 50%; }
+.card.show-tape .in:hover figure img, .card.show-tape .in:focus-visible figure img { transform: none; }
+.card.show-tape .in:hover figure .sheet, .card.show-tape .in:focus-visible figure .sheet { transform: rotate(2.2deg); }
+.card.show-tape .in:hover figure .tp.b, .card.show-tape .in:focus-visible figure .tp.b { transform: rotate(38deg) translate3d(5px, -7px, 0); }
+.card.show-tape .in:hover figure.has-line img.line, .card.show-tape .in:focus-visible figure.has-line img.line { opacity: 1; }
+.card.show-tape .in:hover figure.has-line img.part, .card.show-tape .in:focus-visible figure.has-line img.part { opacity: .14; }
+.card figure.away .sheet > img, .card figure.away .sheet > svg, .card figure.away .tp { visibility: hidden; }
+@media (max-width: 820px), (orientation: portrait) and (max-width: 1024px) {
+  .card .pline { margin: 6px 0 8px; font-size: 11.5px; max-width: none; }
+  .card .label .ai .mi { transform: none; }
+  .card .ailine { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card .ai i, .slide .ai i, .card .pline.done .caret::after { animation: none; }
+  .card .pline { opacity: 1; }
+  .card.show-tape figure .tp, .card.show-tape figure .sheet { transition: none; }
+}

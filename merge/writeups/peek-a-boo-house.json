@@ -1,8 +1,9 @@
 {
   "slug": "peek-a-boo-house",
   "name": "Peek-a-Boo House",
-  "floor": "design",
+  "floor": "art",
   "onSite": true,
+  "order": 0,
   "template": "design",
   "status": "approved",
   "oneLiner": "A family house on a busy street that decides what passers-by get to see.",

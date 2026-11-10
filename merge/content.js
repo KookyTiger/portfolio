@@ -52,7 +52,7 @@ export const PIECES = [
     detail: { line: 'Two eight-lobed forms, counter-rotating, fusing where they touch.', tools: 'SDF / smin blending · 48 frames · linear colour diffusion in the fusion region · built in gated stages with Claude Code (extraction → parameter grid → full render → acceptance test)', one: 'Chose lobe-on-lobe collision (head-on squash) over tooth-in-gap meshing, and elastic recoil over a fixed centre distance — and accepted continuous off-axis contact as intrinsic to eight lobes.', todo: 'Kay: add the client context and the final GIF.' } },
   { name: 'Neighbors',             slug: 'neighbors',   cat: 'film',      year: '2026', sil: 'headset', img: 'assets/projects/neighbors.webp', desc: 'A VR film. You cannot cut. You can only wait.', meta: ['RTVF', 'VR'], take: 'In VR the edit is the viewer.',
     detail: { line: 'A VR film. You cannot cut. You can only wait.', one: 'In VR the edit is the viewer.', todo: 'Kay: add role, tools and a still — nothing verified beyond the card yet.' } },
-  { name: 'Hidden Treasure',       slug: 'scenic',      cat: 'stage',     year: '2026', sil: 'wall',    img: 'assets/projects/scenic.webp', desc: 'A 3 m × 6 m mobile reveal wall for a student production: a cardboard exterior tears open to a fake-cash cavity backed by projection cloth.', meta: ['theatre', 'scenic design'], take: 'Plautus’s Aulularia nested inside a contemporary Shanghai developer story — two worlds, one wall.',
+  { name: 'Hidden Treasure',       slug: 'scenic',      cat: 'stage',     year: '2026', sil: 'wall',    img: 'assets/projects/scenic.webp', lineImg: 'assets/projects/scenic-line.webp', desc: 'A 3 m × 6 m mobile reveal wall for a student production: a cardboard exterior tears open to a fake-cash cavity backed by projection cloth.', meta: ['theatre', 'scenic design'], take: 'Plautus’s Aulularia nested inside a contemporary Shanghai developer story — two worlds, one wall.',
     detail: { line: 'A play within a play: a Shanghai old theatre wrapped around ancient Athens.', tools: 'Script analysis for the two scenic environments · hybrid 2×4 lumber + rebar frame · caster wagon base · projection cloth · fake-bill math · team delegation', numbers: '3 m × 6 m, on casters, about $400.', one: 'The cardboard tears. That is the reveal.', todo: 'Kay: add your role/title on the production and the production date.' } },
   { name: 'One Birth Too Many',    slug: 'onebirth',    cat: 'game',      year: '2026', sil: 'table',   desc: 'A Twine game set in a 1983 Chinese village under the One-Child Policy. One Friday morning, six perspectives, one dinner table.', meta: ['RTVF 360', 'Twine'], take: 'Choices in one character’s morning silently change another’s. You find out at dinner.',
     detail: { line: 'Replay one Friday morning from up to six perspectives before they all collide at a single dinner table.', role: 'Writer and designer (RTVF 360, Writing for Video Games).', tools: 'Twine / SugarCube 2.37.3 · branching narrative design · hub-and-spoke structure · multi-protagonist state tracking · HTML/JS', numbers: '24 endings across 2 playable protagonists and 6 explorable morning vignettes: 4 happen before dinner, the other 20 come out of a five-round dinner-table confrontation with a government inspector.', one: 'Choices made in one character’s morning silently change the conditions of another’s. You don’t find that out until dinner.' } },
@@ -66,7 +66,7 @@ export const PIECES = [
     detail: { line: 'A go / no-go on a drug candidate, priced against Wegovy, Mounjaro and Ozempic.', role: 'The team’s “Calculator”; wrote the pricing analysis (Wegovy $1,349/mo, Mounjaro $1,100, Zepbound $1,060, Ozempic $959.60; inflation-adjusted 2033 average $1,470.41).', tools: 'Excel · revenue forecasting · NPV and IRR · decision tree · comparable pricing', numbers: '$3.37B in revenue in year ten; NPV positive in every sales-growth case we ran ($6.9B–$12.1B); recommendation: proceed, but wary of Phase II.', one: 'We budgeted for the tail, not the average: pessimistic on purpose, and we had to defend it.' } },
   // since 2026-10-01 (from the Studio, Kay approved): the card copy is the write-up's own — name, one-liner, when, course, software; the take is one of its sentences
   { name: 'Nylon Bike Caliper',    slug: 'bike-caliper', cat: 'mechanical', year: '2026', sil: 'caster', img: 'assets/projects/bike-caliper.webp', lineImg: 'assets/projects/bike-caliper-line.webp', desc: 'Nylon rear brake caliper arms, 47.7% lighter on the second print, and a lesson in leverage.', meta: ['MECH_ENG 240', 'NX'], take: 'Lighter arms flexed more, but the hand force barely moved: only the lever ratio could fix that.' },
-  { name: 'Peek-a-Boo House',      slug: 'peek-a-boo-house', cat: 'architecture', year: '2025', sil: 'house', img: 'assets/projects/peek-a-boo-house.webp', desc: 'A family house on a busy street that decides what passers-by get to see.', meta: ['CIV_ENV 385-1', 'Revit'], take: 'The house peeks where the family gathers.' },
+  { name: 'Peek-a-Boo House',      slug: 'peek-a-boo-house', cat: 'architecture', year: '2025', sil: 'house', img: 'assets/projects/peek-a-boo-house.webp', lineImg: 'assets/projects/peek-a-boo-house-line.webp', desc: 'A family house on a busy street that decides what passers-by get to see.', meta: ['CIV_ENV 385-1', 'Revit'], take: 'The house peeks where the family gathers.' },
 ];
 
 // Page rhythm: paper / window / paper / window / paper / window (Léo), three windows share one shaft (Laurens).
@@ -78,9 +78,12 @@ export const LEDGE_X = [-6.0, -2.2];
 // `id` = the floor's id in the Studio (merge/writeups/_studio.json): which projects stand on it, and in what order, comes from the
 // Studio (app.js → applyLineup); `pieces` here is only the fallback when no write-up is approved yet.
 export const SECTIONS = [
-  { id: 'engineering', num: '01', title: 'ENGINEERING',          sub: 'product · mechanical · clinical',            theme: 'workshop', pieces: [0, 1, 2],          value: ['T-SHAPED.', 'WIDE ACROSS,', 'DEEP IN', 'ONE STEM.'] },
-  { id: 'design',      num: '02', title: 'DESIGN & INTERACTION', sub: 'games · apps · motion · vr · stage',         theme: 'bar',      pieces: [3, 4, 5, 6, 7, 8], value: ['{N_UP} MONSTERS.', 'EVERY ONE', 'HAD A', 'DEADLINE.'] },
-  { id: 'analytics',   num: '03', title: 'ANALYTICS & STRATEGY', sub: 'optimization · pricing · market sizing · finance', theme: 'computer', deck: true, pieces: [9, 10, 11, 12], value: ['HALF OF PRICING', 'IS DECIDING', 'WHAT NOT', 'TO COUNT.'] },
+  // five floors since 2026-11-10 (Kay: "Yes, build it"): what she builds by directing agents comes first, what she draws comes last
+  { id: 'ai',          num: '01', title: 'BUILT WITH AI',        sub: 'agents · apps · films · this site',          theme: 'page',     pieces: [],              value: [''] },
+  { id: 'engineering', num: '02', title: 'ENGINEERING',          sub: 'product · mechanical · clinical',            theme: 'workshop', pieces: [0, 1, 2, 13],   value: ['T-SHAPED.', 'WIDE ACROSS,', 'DEEP IN', 'ONE STEM.'] },
+  { id: 'design',      num: '03', title: 'DESIGN & INTERACTION', sub: 'games · apps · motion · vr',                 theme: 'bar',      pieces: [3, 4, 5, 6, 8], value: ['{N_UP} MONSTERS.', 'EVERY ONE', 'HAD A', 'DEADLINE.'] },
+  { id: 'analytics',   num: '04', title: 'ANALYTICS & STRATEGY', sub: 'optimization · pricing · market sizing · finance', theme: 'computer', deck: true, pieces: [9, 10, 11, 12], value: ['HALF OF PRICING', 'IS DECIDING', 'WHAT NOT', 'TO COUNT.'] },
+  { id: 'art',         num: '05', title: 'VISUAL ART',           sub: 'architecture · stage · drawing',             theme: 'atelier',  pieces: [14, 7],         value: [''] },
 ];
 export const TITLE_SCREENS = 1;                                    // each floor's title: a full-screen paper block (Kay, 2026-10-01: the transition between floors is the paper itself, Léo's way; the elevator doors were dropped)
 export const INTRO_SCREENS = 2.4;                                  // the intro window after the hero: the tiger leans off the ladder and talks (a game dialogue bubble)
@@ -102,15 +105,28 @@ export const OPENING = { card: 1.5, cardOut: 0.7, drop: 1.35, wave: 1.5, black: 
 export const LIGHTS = { dark: 0.2, on: [0.55, 1.15], click: 0.07 };
 // how each floor shows its work and says its statement (by room skin): print = the drawing prints into the part, spot = a spotlight
 // finds each object in the dark, deck = the computer; stamp / neon / type = the value statement's letters
-export const FLOOR_STYLE = { workshop: { show: 'print', value: 'stamp' }, bar: { show: 'spot', value: 'neon' }, computer: { show: 'deck', value: 'type' } };
+export const FLOOR_STYLE = { page: { show: 'prompt', value: 'type' }, workshop: { show: 'print', value: 'stamp' }, bar: { show: 'spot', value: 'neon' }, computer: { show: 'deck', value: 'type' }, atelier: { show: 'tape', value: 'stamp' } };
+// prompt (the blank page, floor 01): a line Kay gave the agent types itself over the object (`type` [from, to] = the object's distance below the
+// middle of the screen, in screens), then the object comes back like a tool result, row by row (`ret`, in `rows` steps).
+// tape (the atelier, floor 05): the piece is taped to the wall as it reaches the middle (`stick`); on hover a corner peels and its underdrawing shows.
+export const SHOW = { prompt: { type: [0.5, 0.16], ret: [0.2, 0.0], rows: 12 }, tape: { stick: [0.34, 0.06] } };
+// the tools that are AI: a project that names one in its write-up's software (any floor but the first) wears a small mark beside its name
+export const AI_TOOLS = ['claude', 'cursor', 'chatgpt', 'midjourney', 'runway', 'tripo'];
 
 // World skins. `ink: 'light'` = pale words and nav over a dark room (Léo flips his nav white over the library).
 export const THEMES = {
   // the top: a back alley after school (Kay, 2026-10-06) — dusk, a warm lamp over the platform, the tag on the wall; the nav stays ink (ALLEY below)
   stone:    { bg: '#7C7772', fog: [10, 32], ink: 'light', wall: [122, 12, 18], side: [108, 12, 18], key: 0.74, keyColor: 0xE2D2BA, hemi: 1.0, hemiSky: 0x97A0AE, hemiGround: 0x3F3A36, torch: 0xFFD9A0, torchI: 6, camLight: 0, camColor: 0xFFFFFF },
+  // floor 01, the blank page: a paper-white room with nothing in it but a cursor per project. It arrives black (the opening's "who turned
+  // the light off?" once more) and the white floods in over `arrive` screens after the slab, instead of lamps clicking on one by one
+  page:     { bg: '#F1F1EE', fog: [14, 60], ink: 'dark',  wall: [241, 1, 0], side: [233, 1, 0], plain: true, wallGlow: 1.0, slab: 0xD9D7D0, ledge: 'none', arrive: [0.58, 0.74], arriveDark: 0.015, arriveBg: 0,
+              key: 0.9, keyColor: 0xFFFFFF, hemi: 1.25, hemiSky: 0xFFFFFF, hemiGround: 0xDEDCD6, torch: 0xF2A93B, torchI: 1.2, camLight: 0, camColor: 0xFFFFFF },
   workshop: { bg: '#CFC9BD', fog: [12, 40], ink: 'dark',  wall: [176, 16, 14], side: [160, 16, 14], key: 0.95, keyColor: 0xFFF1D6, hemi: 1.0, hemiSky: 0xE6E9EC, hemiGround: 0xB8B0A2, torch: 0xFFD9A0, torchI: 5, camLight: 0, camColor: 0xFFFFFF },
   bar:      { bg: '#15121D', fog: [8, 30],  ink: 'light', wall: [58, 16, 10],  side: [48, 16, 10],  key: 0.18, keyColor: 0xC9B8FF, hemi: 0.34, hemiSky: 0x5C4F8A, hemiGround: 0x1A1420, torch: 0xFF8AC4, torchI: 5, camLight: 6.5, camColor: 0xF3E4EC },
   library:  { bg: '#1E1710', fog: [9, 32],  ink: 'light', wall: [70, 14, 12],  side: [60, 14, 12],  key: 0.22, keyColor: 0xFFE0B0, hemi: 0.36, hemiSky: 0x6B5A44, hemiGround: 0x1C1510, torch: 0xFFC978, torchI: 7, camLight: 6.0, camColor: 0xFFE2B8 },
+  // floor 05, the atelier: daylight from a skylight on plaster walls, a drafting table, a roll of trace; the pieces are taped to the wall
+  atelier:  { bg: '#DDD8CC', fog: [13, 46], ink: 'dark',  wall: [226, 1, 5], side: [214, 1, 5], plain: true, wallGlow: 0.5, slab: 0xC9C2B4, ledge: 'none',
+              key: 1.05, keyColor: 0xFFF6E4, hemi: 1.1, hemiSky: 0xF3F5F7, hemiGround: 0xCFC6B4, torch: 0xFFE9C0, torchI: 3, camLight: 0, camColor: 0xFFFFFF },
   computer: { bg: '#12151C', fog: [9, 34],  ink: 'light', wall: [52, 14, 10],  side: [44, 14, 10],  key: 0.2,  keyColor: 0xDCE6F5, hemi: 0.34, hemiSky: 0x4E5A72, hemiGround: 0x14161C, torch: 0xBFD4F5, torchI: 5, camLight: 4.0, camColor: 0xE2EAF6 },
 };
 // The computer (floor 03): the screen is a plane facing the camera; its DOM strip is laid over the projected rectangle every frame.
@@ -159,6 +175,7 @@ export const TIGER = {
 
 export const COPY = {
   nav:    { name: 'KookyTiger', sub: 'Zishu Kay Tu', links: ['Work', 'About', 'Archives'] },
+  card:   { ai: 'with' },                                             // the AI mark beside a project's name: "with Claude Code · Midjourney"
   entry:  { hint: 'Click the tiger', hintTouch: 'Tap the tiger', sub: 'or scroll', dark: '- who turned the light off? -' },   // the opening: the line that shows in the dark after the tiger's hello
   header: { statement: ['{N_CAP} floors down.', 'A monster on each.'], scroll: 'Scroll to descend' },
   hero:   { words: ['KOOKY', 'T-SHAPED', 'TIGER'], reveal: ['MADE + RTVF', 'NORTHWESTERN ’27', 'WUHAN → EVANSTON'], indication: '(Click the tiger)' },

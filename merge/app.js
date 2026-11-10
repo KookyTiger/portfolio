@@ -8,7 +8,7 @@
 //   each state is a function of (scroll phase) → pose, exactly like `action.time = f(scroll)`.
 import * as THREE from './vendor/three.module.min.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
-import { CATS, SIL, PIECES, SECTIONS, TITLE_SCREENS, VALUE_SCREENS, THEMES, CARD_ART, SCREEN_PER_CARD, SHORE_TEXT_AT, INTRO_SCREENS, MEADOW_SCREENS, LAND_AT, RATE, CAMERA, TIGER, LEDGE_X, DECK, COPY, ARCHIVE, MOUSE, MOTION, SKY, LIGHT, OPENING, LIGHTS, FLOOR_STYLE, WEAR, REWARD, ALLEY, DOOR } from './content.js';
+import { CATS, SIL, PIECES, SECTIONS, TITLE_SCREENS, VALUE_SCREENS, THEMES, CARD_ART, SCREEN_PER_CARD, SHORE_TEXT_AT, INTRO_SCREENS, MEADOW_SCREENS, LAND_AT, RATE, CAMERA, TIGER, LEDGE_X, DECK, COPY, ARCHIVE, MOUSE, MOTION, SKY, LIGHT, OPENING, LIGHTS, FLOOR_STYLE, SHOW, AI_TOOLS, WEAR, REWARD, ALLEY, DOOR } from './content.js';
 import { WRITEUPS, WRITEUP_LIB, TOOL_ICONS, SITE_TEXT } from './writeups.js';
 import { renderWriteup, wuView } from './writeup-view.js';
 
@@ -35,6 +35,7 @@ function applyType(style) {
 // on the floor and in the order the Studio gives it (merge/writeups/*.json → WRITEUPS; the Studio sorts a floor by `order`, then name).
 // content.js's PIECES only lends a project its art (cut-out, line drawing) and its old copy; a project it doesn't know yet gets its card
 // from the write-up (name, one-liner, year) and its cover as the object. With no approved write-up at all, content.js's lineup stands.
+const OLD_FLOORS = ['engineering', 'design', 'analytics'];          // the floors of 2026-10-01, in their order then: what a site text or a visitor's progress from before the five floors means by 0, 1, 2
 (function applyLineup() {
   const fo = Object.fromEntries(SECTIONS.map((s, i) => [s.id, i]));
   const on = Object.entries(WRITEUPS).map(([slug, w]) => ({ slug, w })).filter(({ w }) => w.floor in fo);
@@ -53,15 +54,15 @@ function applyType(style) {
   PIECES.forEach((p) => { const c = t.cards?.[p.slug]; if (!c) return;
     if (c.name) p.name = c.name; if (c.category) p.catName = c.category; if (c.year != null) p.year = c.year;
     if (c.tags != null) p.meta = String(c.tags).split('·').map((x) => x.trim()).filter(Boolean);
-    if (c.desc != null) p.desc = c.desc; if (c.take != null) p.take = c.take; });
-  (t.sections || []).forEach((s, i) => { const S = SECTIONS[i]; if (!S) return;
+    if (c.desc != null) p.desc = c.desc; if (c.take != null) p.take = c.take; if (c.prompt != null) p.prompt = c.prompt; if (c.ai != null) p.aiLine = c.ai; });
+  (t.sections || []).forEach((s, i) => { const S = SECTIONS.find((x) => x.id === (s.id || OLD_FLOORS[i])); if (!S) return; S.at = i;
     ['title', 'sub'].forEach((k) => { if (s[k] != null) S[k] = s[k]; }); if (Array.isArray(s.value) && s.value.length) S.value = s.value; });
   const deep = (to, from) => Object.entries(from || {}).forEach(([k, v]) => { if (v && typeof v === 'object' && !Array.isArray(v)) deep(to[k] ||= {}, v); else if (v != null) to[k] = v; });
   deep(COPY, t.copy);
   if (Array.isArray(t.archive)) ARCHIVE.splice(0, ARCHIVE.length, ...t.archive.map((r) => [r.name, r.line, r.course, r.year]));
 })((STUDIO && studioDraft()) || SITE_TEXT);
-const FLOOR_IDS = SECTIONS.map((s) => s.id);                     // the floors in content.js's order: the Studio's site text addresses them by this place (`at`)
-SECTIONS.forEach((s, i) => { s.at = i; });
+const FLOOR_IDS = OLD_FLOORS;                                    // a visitor's progress from before 2026-10-02 named floors by their place then
+{ const placed = SECTIONS.some((s) => s.at != null); SECTIONS.forEach((s, i) => { if (s.at == null) s.at = placed ? -1 : i; }); }   // `at`: the floor's place in the Studio's site text (its preview's goto addresses floors by it)
 if (SECTIONS.some((s) => !s.pieces.length) && SECTIONS.some((s) => s.pieces.length)) {
   for (let i = SECTIONS.length - 1; i >= 0; i--) if (!SECTIONS[i].pieces.length) SECTIONS.splice(i, 1);
   SECTIONS.forEach((s, i) => { s.num = String(i + 1).padStart(2, '0'); });
@@ -80,8 +81,9 @@ CustomEase.create('reveal', MOTION.reveal.ease);
 CustomEase.create('hide', MOTION.hide.ease);
 
 // ───────────────────────── DOM: build the page from content ─────────────────────────
-const NWORD = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen'][NP] || String(NP);
-const tpl = (t) => t.replace(/\{N_UP\}/g, NWORD.toUpperCase()).replace(/\{N_CAP\}/g, NWORD[0].toUpperCase() + NWORD.slice(1)).replace(/\{N\}/g, NWORD);
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+const NWORD = WORDS[NP] || String(NP), FWORD = WORDS[SECTIONS.length] || String(SECTIONS.length);      // {N}: the projects on the site; {F}: the floors that are built
+const tpl = (t) => t.replace(/\{N_UP\}/g, NWORD.toUpperCase()).replace(/\{N_CAP\}/g, NWORD[0].toUpperCase() + NWORD.slice(1)).replace(/\{N\}/g, NWORD).replace(/\{F_CAP\}/g, FWORD[0].toUpperCase() + FWORD.slice(1)).replace(/\{F\}/g, FWORD);
 // ───────────────────────── The visitor's progress (Kay, 2026-10-01): what you have seen unlocks the tiger's acts and wardrobe ─────────────────────────
 // localStorage `kooky.progress`: projects seen (slugs), achievements said, what the tiger wears, visits, the floor you were last on, time here.
 // Never in the Studio's preview. ptl fills {n}-style slots in the copy.
@@ -123,22 +125,35 @@ $('hero-r').innerHTML = (COPY.hero.right || ['Northwestern ’27', 'MaDE + RTVF'
 function fitAlts() { document.querySelectorAll('.hero .word .alt').forEach((a) => { const t = a.firstElementChild; let f = 0.44; a.style.fontSize = f + 'em';
   while (f > 0.14 && (t.scrollWidth > a.clientWidth + 1 || t.offsetHeight > a.clientHeight + 1)) { f -= 0.02; a.style.fontSize = f.toFixed(2) + 'em'; } }); }
 document.fonts.ready.then(fitAlts); addEventListener('resize', fitAlts);
-const artSrc = (p) => CARD_ART === 'photo' ? (p.img || p.silImg) : (p.silImg || p.img);
-const cardArt = (p) => { const src = artSrc(p); return src ? `<img src="${src}" alt="${p.name}" loading="lazy" decoding="async">` : `<svg viewBox="0 0 200 140" role="img" aria-label="${p.name}">${SIL[p.sil]}</svg><figcaption>placeholder · silhouette of the object</figcaption>`; };
+const NIGHT = (() => { const h = new Date().getHours(); return h < 6 || h >= 18; })();   // the visitor's own clock
+// a picture named …-day.webp has a night twin, …-night.webp, shown after dark (reverie's own rule: its screens change with the hour)
+const nightOf = (src) => (NIGHT && /-day\.webp$/.test(src || '') ? src.replace(/-day\.webp$/, '-night.webp') : null);
+const artSrc = (p) => CARD_ART === 'photo' ? (nightOf(p.img) || p.img || p.silImg) : (p.silImg || p.img);
+const cardArt = (p) => { const src = artSrc(p); return src ? `<img src="${src}" alt="${p.name}" loading="lazy" decoding="async"${src !== p.img && p.img ? ` onerror="this.onerror=null;this.src='${p.img}'"` : ''}>` : `<svg viewBox="0 0 200 140" role="img" aria-label="${p.name}">${SIL[p.sil]}</svg><figcaption>placeholder · silhouette of the object</figcaption>`; };
 // each floor shows its work its own way (FLOOR_STYLE): the workshop prints the part out of its drawing, the bar finds it with a spotlight
 const floorArt = (p, show) => { const src = artSrc(p);
   if (show === 'print' && p.lineImg && src) return `<figure class="print"><img class="line" src="${p.lineImg}" alt="" aria-hidden="true" loading="lazy" decoding="async"><img class="part" src="${src}" alt="${p.name}" loading="lazy" decoding="async"><i class="scan" aria-hidden="true"></i></figure>`;
   if (show === 'spot') return `<figure class="spot"><i class="beam" aria-hidden="true"></i><i class="pool" aria-hidden="true"></i>${cardArt(p)}</figure>`;
+  if (show === 'prompt') return `<figure class="prompt">${cardArt(p)}</figure>`;
+  // the atelier: the piece hangs from two strips of tape (placed on its own top edge once the picture is in); its underdrawing waits under it
+  if (show === 'tape') return `<figure class="tape${p.lineImg && src ? ' has-line' : ''}"><div class="sheet">${p.lineImg && src ? `<img class="line" src="${p.lineImg}" alt="" aria-hidden="true" loading="lazy" decoding="async">` : ''}${cardArt(p).replace('<img ', '<img class="part" ')}<i class="tp a" aria-hidden="true"></i><i class="tp b" aria-hidden="true"></i></div></figure>`;
   return `<figure>${cardArt(p)}</figure>`; };
 const body = $('body'); let html = '';
 const deckIdx = SECTIONS.findIndex((x) => x.deck);
 const titleLines = (t) => t.split(' & ').map((l, i, a) => `<span class="line">${l}${i < a.length - 1 ? ' &amp;' : ''}</span>`).join('');
 const eyebrowOf = (p, pi) => `<span class="n">${String(pi + 1).padStart(2, '0')} / ${NP}</span><span>${catName(p)}</span><span>${p.year}</span>`;
 const projText = (p, pi) => `<div class="text"><p class="eyebrow mono">${eyebrowOf(p, pi)}</p>
-    <h2>${p.name}</h2><p class="desc">${p.desc}</p><p class="take">${p.take}</p><p class="more mono">${COPY.cursor.card} ↗</p></div>`;
+    <h2>${p.name}</h2>${aiMark(p, true).replace('<span class="mi">', '<span>')}<p class="desc">${p.desc}</p><p class="take">${p.take}</p><p class="more mono">${COPY.cursor.card} ↗</p></div>`;
 // a floating object's words: its number and name announce themselves when it reaches the middle (.on); the rest comes on hover (Kay, 2026-10-01)
-const cardText = (p, pi) => `<div class="text"><div class="label"><p class="eyebrow mono"><span class="mi">${eyebrowOf(p, pi)}</span></p><h2><span class="mi">${p.name}</span></h2></div>
-    <div class="detail"><p class="desc">${p.desc}</p><p class="take">${p.take}</p><p class="more mono">${COPY.cursor.card} ↗</p></div></div>`;
+// the AI mark (Kay, 2026-11-10): a project whose write-up names an AI tool wears it beside its name, on every floor but the one that is all AI
+const swName = (id) => WRITEUP_LIB.software?.find((x) => x.id === id)?.name || id;
+const aiOf = (p) => (WRITEUPS[p.slug]?.software || []).filter((id) => AI_TOOLS.includes(id)).map(swName);
+const aiMark = (p, on) => { const a = on ? aiOf(p) : []; return a.length ? `<p class="ai mono"><span class="mi"><i aria-hidden="true"></i>${COPY.card?.ai || 'with'} ${a.join(' · ')}</span></p>` : ''; };
+// the prompt line (floor 01): one line Kay gave the agent — a prompt, or a line of its spec or rules — typed by scroll before the object comes back
+const escA = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const promptLine = (p) => (p.prompt ? `<p class="pline mono" data-t="${escA(p.prompt)}" aria-label="${escA(p.prompt)}"><span class="ps" aria-hidden="true">&gt;</span><span class="pt" aria-hidden="true"></span><i class="caret" aria-hidden="true"></i><span class="pr" aria-hidden="true">${escA(p.prompt)}</span></p>` : '');
+const cardText = (p, pi, show, mark) => `<div class="text">${show === 'prompt' ? promptLine(p) : ''}<div class="label"><p class="eyebrow mono"><span class="mi">${eyebrowOf(p, pi)}</span></p><h2><span class="mi">${p.name}</span></h2>${aiMark(p, mark)}</div>
+    <div class="detail"><p class="desc">${p.desc}</p><p class="take">${p.take}</p>${mark && p.aiLine && aiOf(p).length ? `<p class="ailine">${p.aiLine}</p>` : ''}<p class="more mono">${COPY.cursor.card} ↗</p></div></div>`;
 SECTIONS.forEach((sec, w) => {
   const last = w === SECTIONS.length - 1; const idx = sec.pieces; const dark = THEMES[sec.theme].ink === 'light'; const show = FLOOR_STYLE[sec.theme]?.show;
   // screens the projects take: one per floating object, or entry + hold + exit when they live on the computer's screen
@@ -146,9 +161,9 @@ SECTIONS.forEach((sec, w) => {
   const n = span + VALUE_SCREENS;
   // the floor's title: a full-screen paper block over the world (Léo's paper, Kay 2026-10-01); the camera passes the slab behind it
   html += `<section class="paper st title" id="title${w}" style="--n:${TITLE_SCREENS}"><div class="wrap"><p class="eyebrow mono">${sec.num} / ${String(SECTIONS.length).padStart(2, '0')} · ${idx.length} ${COPY.section.projects}</p><div class="big" id="title-big${w}">${titleLines(sec.title)}</div><p class="sub split">${sec.sub}</p></div></section>`;
-  html += `<section class="window${dark ? ' dark' : ''}" id="win${w}" data-theme="${sec.theme}" style="--n:${n}" aria-label="${sec.title}">`;
+  html += `<section class="window${dark ? ' dark' : ''}" id="win${w}" data-theme="${sec.theme}" data-floor="${sec.id}" style="--n:${n}" aria-label="${sec.title}">`;
   if (!sec.deck) idx.forEach((pi, j) => { const p = PIECES[pi]; html += `<article class="card${p.wide ? ' wide' : ''}${show ? ' show-' + show : ''}" style="--i:${j * SCREEN_PER_CARD}" data-p="${pi}"><div class="in" role="button" tabindex="0" aria-label="Open ${p.name}">
-    ${floorArt(p, show)}${cardText(p, pi)}</div></article>`; });
+    ${floorArt(p, show)}${cardText(p, pi, show, sec.id !== 'ai')}</div></article>`; });
   // the value statement: over the room, char by char (Léo's library statement) — never paper on paper
   const said = sec.value.some((l) => String(l).trim());          // Kay can empty a statement in the Studio: then no halo either
   html += `<div class="value-text${dark || !said ? '' : ' halo'}" style="--i:${span}"><div class="big" id="value-big${w}" data-style="${FLOOR_STYLE[sec.theme]?.value || ''}">${sec.value.map((l) => `<span class="line">${tpl(l)}</span>`).join('')}</div></div>`;
@@ -159,8 +174,19 @@ body.innerHTML = html;
 document.querySelectorAll('figure.print img.part').forEach((img) => { const set = () => { const f = img.parentElement, fa = f.offsetWidth / f.offsetHeight || 200 / 140, ar = img.naturalWidth / img.naturalHeight; if (!ar) return;
   f.style.setProperty('--ix', ar < fa ? ((1 - ar / fa) / 2 * 100).toFixed(2) : '0'); f.style.setProperty('--iy', ar > fa ? ((1 - fa / ar) / 2 * 100).toFixed(2) : '0'); };
   if (img.complete && img.naturalWidth) set(); else img.addEventListener('load', set, { once: true }); });
+// the atelier's tape: two strips on the piece's own top edge — where its outline begins at a quarter and at three quarters of its width,
+// read from the cut-out's alpha (a picture the page may not read, or a placeholder, gets them on its top corners)
+document.querySelectorAll('figure.tape').forEach((f) => { const img = f.querySelector('img.part'); const put = (ax, ay, bx2, by) => { f.style.setProperty('--ax', ax.toFixed(2)); f.style.setProperty('--ay', ay.toFixed(2)); f.style.setProperty('--bx', bx2.toFixed(2)); f.style.setProperty('--by', by.toFixed(2)); };
+  put(20, 4, 80, 4); if (!img) return;
+  const set = () => { const fa = f.offsetWidth / f.offsetHeight || 200 / 140, ar = img.naturalWidth / img.naturalHeight; if (!ar) return;
+    const ix = ar < fa ? (1 - ar / fa) / 2 * 100 : 0, iy = ar > fa ? (1 - fa / ar) / 2 * 100 : 0, W = 100 - 2 * ix, H = 100 - 2 * iy; let ya = 0, yb = 0;
+    try { const c = document.createElement('canvas'); c.width = 96; c.height = Math.max(8, Math.round(96 / ar)); const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, c.width, c.height); const d = g.getImageData(0, 0, c.width, c.height).data;
+      const top = (fx) => { const x = Math.round(fx * (c.width - 1)); for (let y = 0; y < c.height; y++) if (d[(y * c.width + x) * 4 + 3] > 110) return y / c.height; return 0; }; ya = top(0.24); yb = top(0.76); } catch (e) { /* a picture from another origin: the corners */ }
+    put(ix + W * 0.24, iy + H * ya, ix + W * 0.76, iy + H * yb); };
+  if (img.complete && img.naturalWidth) set(); else img.addEventListener('load', set, { once: true }); });
 // the meadow comes after the archives (Kay, 2026-09-27): landing, THE OTHER SHORE, turn, sit, the talent show; then the footer paper
-const meadowEl = $('meadow'); meadowEl.style.setProperty('--n', MEADOW_SCREENS); meadowEl.dataset.theme = SECTIONS[SECTIONS.length - 1].theme;
+const LAST_DARK = THEMES[SECTIONS[SECTIONS.length - 1].theme].ink === 'light';   // the wall behind the meadow is the last room's: dark behind the computer, light under the atelier
+const meadowEl = $('meadow'); meadowEl.style.setProperty('--n', MEADOW_SCREENS); meadowEl.dataset.theme = SECTIONS[SECTIONS.length - 1].theme; meadowEl.classList.toggle('dark', LAST_DARK);
 meadowEl.innerHTML = `<div class="shore-text" style="--i:${SHORE_TEXT_AT}"><div class="big" id="shore-big">${COPY.shore.words.map((x) => `<span class="split" style="display:block">${x}</span>`).join('')}</div><div class="sub split">${tpl(COPY.shore.sub)}</div><br><a class="sayhi" href="mailto:${COPY.footer.email}">${COPY.shore.sayhi}</a><button class="trick mono" id="trick" type="button" disabled></button><button class="trick mono" id="wear" type="button" disabled></button></div>`;
 // the computer's screen (floor 03): a fixed overlay laid over the projected screen plane every frame; one preview per screen of scroll
 const deckEl = $('deck');
@@ -186,6 +212,7 @@ if (deckIdx >= 0) { const scr = deckEl.querySelector('.screen'), ico = (k, t) =>
     <div class="win err" id="denied" hidden role="alertdialog" aria-labelledby="denied-t"><div class="wt"><span>${DOOR.app}</span><button class="x" type="button" data-door="closeErr" aria-label="Close">✕</button></div><div class="wb"><div class="row"><i>${ICO.no}</i><p id="denied-t">${DOOR.denied}</p></div><div class="btns"><button type="button" data-door="closeErr">OK</button></div></div></div>
     <div class="task"><span class="start"><i></i>Start</span><span class="tray"><span id="desk-clock"></span></span></div></div>`); }
 // the opening's title card and the lift's floor display (fixed overlays, filled from the same copy)
+document.querySelectorAll('.card .pline').forEach((el) => { el._pt = el.querySelector('.pt'); el._pr = el.querySelector('.pr'); el._t = el._pr.textContent; el._n = -1; });
 const mi = (x) => `<span class="mi">${x}</span>`;
 $('titlecard').innerHTML = `<p class="tc0 mono">${mi(COPY.nav.sub || '')}</p><p class="tc1">${mi(COPY.nav.name)}</p><p class="tc2 mono">${mi(COPY.nav.tagline || '')}</p>`;
 $('lift-roll').innerHTML = SECTIONS.map((x) => `<i>${x.num}</i>`).join('');
@@ -396,7 +423,10 @@ const camLight = new THREE.PointLight(0xffffff, 0, 14, 2); camLight.position.set
 for (const l of [key, hemi, camLight]) l.layers.enable(1);                    // layer 1 = the tiger alone (the opening's pass over the paper)
 const T0 = THEMES.stone; const TH = { bg: new THREE.Color(T0.bg), fogNear: T0.fog[0], fogFar: T0.fog[1], key: T0.key, keyC: new THREE.Color(T0.keyColor), hemi: T0.hemi, hemiS: new THREE.Color(T0.hemiSky), hemiG: new THREE.Color(T0.hemiGround), cam: 0, camC: new THREE.Color(T0.camColor) };
 
-function stoneTexture(base = 150, rows = 8, spread = 30) { const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d'); g.fillStyle = `rgb(${base - 24},${base - 26},${base - 32})`; g.fillRect(0, 0, 512, 512);
+function stoneTexture(base = 150, rows = 8, spread = 30, plain = false) { const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d');
+  if (plain) { g.fillStyle = `rgb(${base},${base},${base - 3})`; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 1400 * (spread > 0 ? 1 : 0); i++) { const v = base - Math.floor(Math.random() * spread); g.fillStyle = `rgba(${v},${v - 1},${v - 6},.35)`; g.fillRect(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 3, 1 + Math.random() * 2); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+  g.fillStyle = `rgb(${base - 24},${base - 26},${base - 32})`; g.fillRect(0, 0, 512, 512);
   const h = 512 / rows; for (let r = 0; r < rows; r++) { const off = (r % 2) * 64; let x = -off; while (x < 512) { const w = 96 + Math.floor(Math.random() * 64); const v = base + Math.floor(Math.random() * spread); g.fillStyle = `rgb(${v + 6},${v + 2},${v - 6})`; g.fillRect(x + 2, r * h + 2, w - 4, h - 4); x += w; } }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
 const postMat = new THREE.MeshStandardMaterial({ color: 0x4a4038, roughness: 0.9 });
@@ -504,8 +534,8 @@ function climbTarget(i, c, out) { const b = CLIMB[i]; const u = frac(c - b.ph);
 
 // ───────────────────────── World built from the layout (after measure) ─────────────────────────
 const texCache = {};
-const themeTex = (name, kind) => { const k = name + kind; if (!texCache[k]) { const t = THEMES[name]; const [b, r, sp] = kind === 'wall' ? t.wall : t.side; texCache[k] = stoneTexture(b, r, sp); } return texCache[k]; };
-const world = { objs: [], ledges: [], groundY: 0, landS: 0, camYMin: 0, floors: [], hold: { s0: 0, len: 0 }, deck: null, lamps: [] };
+const themeTex = (name, kind) => { const k = name + kind; if (!texCache[k]) { const t = THEMES[name]; const [b, r, sp] = kind === 'wall' ? t.wall : t.side; texCache[k] = stoneTexture(b, r, sp, !!t.plain); } return texCache[k]; };
+const world = { objs: [], ledges: [], groundY: 0, landS: 0, camYMin: 0, floors: [], hold: { s0: 0, len: 0 }, deck: null, lamps: [], glowWalls: [] };
 const LAMP_ST = new Map(), lampState = (k) => { if (!LAMP_ST.has(k)) LAMP_ST.set(k, { on: false, t: 0, k: 0 }); return LAMP_ST.get(k); };   // a lamp's on/off survives a rebuild
 // the rail: screens → camera y, linear (clamped at the landing) — except the hold in front of the computer's screen, where the
 // camera keeps still for (projects − 1) screens while the previews slide (Léo's camera also holds under his long papers)
@@ -515,13 +545,14 @@ const camYAt = (s) => -RATE * (s - clamp(s - world.hold.s0, 0, world.hold.len));
 const crossS = (i) => (R.titles[i].top + R.titles[i].h / 2) / vh - 0.5;
 // the room's skin, blended across each slab as the camera passes it (scroll-driven, so the colour change is continuous)
 const SKINS = ['stone', ...SECTIONS.map((x) => x.theme)], THB = { bg: new THREE.Color(), keyColor: new THREE.Color(), hemiSky: new THREE.Color(), hemiGround: new THREE.Color(), camColor: new THREE.Color(), fog: [0, 0] }, _ca = new THREE.Color(), _cb = new THREE.Color();
+const arriveOf = (i) => { const a = THEMES[SECTIONS[i].theme].arrive; return a ? [crossS(i) + a[0], crossS(i) + a[1]] : [crossS(i) + LIGHTS.on[0], crossS(i) + LIGHTS.on[1] + 0.15]; };
 function themeAt(s) {
   let i = -1; for (let k = 0; k < SECTIONS.length; k++) if (s >= crossS(k) - 0.35) i = k;
   const A = THEMES[SKINS[Math.max(0, i)]], B = THEMES[SKINS[i + 1] || SKINS[0]], m = i < 0 ? 0 : smooth(seg(s, [crossS(i) - 0.35, crossS(i) + 0.35])), P = i < 0 ? A : B;
   // the new floor arrives dark and its light comes up with its lamps (B1: the elevator opens onto a dark room, then the lights click on)
-  const dk = i < 0 ? 1 : lerp(LIGHTS.dark, 1, smooth(seg(s, [crossS(i) + LIGHTS.on[0], crossS(i) + LIGHTS.on[1] + 0.15])));
+  const D0 = i < 0 ? 1 : P.arriveDark ?? LIGHTS.dark, dk = i < 0 ? 1 : lerp(D0, 1, smooth(seg(s, arriveOf(i))));
   const mix = (k, out, f = 1) => out.copy(_ca.set(A[k])).lerp(_cb.set(P[k]).multiplyScalar(f), m);
-  mix('bg', THB.bg, lerp(0.4, 1, (dk - LIGHTS.dark) / (1 - LIGHTS.dark))); mix('keyColor', THB.keyColor); mix('hemiSky', THB.hemiSky); mix('hemiGround', THB.hemiGround); mix('camColor', THB.camColor);
+  mix('bg', THB.bg, i < 0 ? 1 : lerp(P.arriveBg ?? 0.4, 1, (dk - D0) / (1 - D0))); mix('keyColor', THB.keyColor); mix('hemiSky', THB.hemiSky); mix('hemiGround', THB.hemiGround); mix('camColor', THB.camColor);
   THB.key = lerp(A.key, P.key * dk, m); THB.hemi = lerp(A.hemi, P.hemi * dk, m); THB.camLight = lerp(A.camLight, P.camLight * dk, m); THB.fog[0] = lerp(A.fog[0], P.fog[0], m); THB.fog[1] = lerp(A.fog[1], P.fog[1], m);
   THB.ink = m < 0.5 ? A.ink : P.ink; return THB;
 }
@@ -569,6 +600,37 @@ const PROPS = {
     // the tag on the wall
     const T = ALLEY.tag, P = LAY.mobile ? T.phone : T, tex = graffitiTexture(COPY.header.statement), tag = new THREE.Mesh(new THREE.PlaneGeometry(P.w, P.w * tex.image.height / tex.image.width), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
     tag.position.set(LAY.camX + P.x, L + P.dy, -2.78); tag.receiveShadow = true; g.add(tag); },   // x is from the camera's (phones shift it); on a phone the tag sits over the lamp, where the narrow frame can hold it
+  // floor 01, the blank page (Kay, 2026-11-10): a paper-white room with nothing in it but a cursor, on the wall where the paper lifts:
+  // it is unlit, so it is the one thing that shows while the room is still black (with the first prompt, typing itself in the dark)
+  page(g, yT, yB) { const hw = (CAMERA.z + 2.8) * Math.tan(LAY.fov * Math.PI / 360) * (vw / vh);
+    const cur = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.24), new THREE.MeshBasicMaterial({ color: 0xF2A93B, fog: false })); cur.position.set(LAY.camX - hw * (LAY.mobile ? 0.6 : 0.76), yT - 1.95, -2.77); g.add(cur); world.cursor = cur; },
+  // floor 05, the atelier (Kay, 2026-11-10): daylight from a skylight in the ceiling on plaster walls, sheets pinned by the pier, a pendant
+  // lamp; on the floor a drafting table with its T-square and a roll of trace, a stool, a bin of tubes. Everything sits in the part of the
+  // room the frame shows (the wall between x −3.9 and the pier), and the room may be short: as the last floor it is a loft over the meadow
+  atelier(g, yT, yB) { const R = rnd(yT); const floor = yB + 0.15; const wood = mat({ color: 0xb89a6e, roughness: 0.8 }), pale = mat({ color: 0xd9c9a6, roughness: 0.85 }), dark = mat({ color: 0x3a3632 }), white = mat({ color: 0xf4f1e8, roughness: 0.95 });
+    const paper = (color, k = 0.5) => { const m = mat({ color, roughness: 1 }); m.emissive.set(color); m.emissiveIntensity = k; m.userData.glow = k; return m; }, sheetW = paper(0xf4f1e8, 0.45);   // paper holds the room's light (it comes up with the room: buildWorld)
+    const sheetCols = [0xf6f3ea, 0xefe6cf, 0xe9eef2, 0xf2ead8, 0xdfe7ee, 0xf7f5ef];
+    // the skylight: six panes in the ceiling, seen from below, and the light that falls from them
+    { const sx = -2.3, sz = -0.9, sw = 3.3, sd = 1.9; bx(sw + 0.2, 0.05, sd + 0.2, white, sx, yT - 0.03, sz, g, false);
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const pane = new THREE.Mesh(new THREE.PlaneGeometry(sw / 3 - 0.08, sd / 2 - 0.08), new THREE.MeshStandardMaterial({ color: 0xeef5f8, emissive: 0xe6f1f6, emissiveIntensity: 1.5, roughness: 1 })); pane.rotation.x = HALF; pane.position.set(sx - sw / 3 + i * sw / 3, yT - 0.065, sz - sd / 4 + j * sd / 2); g.add(pane); }
+      lamp(0xf0f6fa, 7, sx, yT - 0.9, sz + 0.2, g, 10); lamp(0xfff3dc, 3, sx + 1.4, yT - 2.4, 0.4, g, 9); }
+    for (let y = yT - 0.95; y > floor + 1.9; y -= 3.3) {
+      // sheets pinned on the wall by the pier: plans, trace, a blueprint, each a little askew, a strip of tape on its top edge, a few ruled lines
+      let x = -1.55; for (let i = 0; i < 5; i++) { const w = 0.3 + R() * 0.26, h = 0.36 + R() * 0.3, yy = y + (R() - 0.5) * 0.5; const sh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), paper(sheetCols[Math.floor(R() * sheetCols.length)])); sh.position.set(x + w / 2, yy, -2.765 + i * 0.002); sh.rotation.z = (R() - 0.5) * 0.14; sh.receiveShadow = true; g.add(sh);
+        const tp = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.04), paper(0xe6d9b0, 0.35)); tp.position.set(x + w / 2 + (R() - 0.5) * w * 0.4, yy + h / 2 - 0.008, -2.75); tp.rotation.z = (R() - 0.5) * 0.5; g.add(tp);
+        for (let k = 0; k < 3; k++) { const ln = new THREE.Mesh(new THREE.PlaneGeometry(w * (0.3 + R() * 0.35), 0.006), dark); ln.position.set(x + w / 2 + (R() - 0.5) * w * 0.2, yy + (R() - 0.5) * h * 0.6, -2.757 + i * 0.002); ln.rotation.z = sh.rotation.z + (R() < 0.3 ? HALF : 0); g.add(ln); }
+        x += w + 0.06 + R() * 0.14; if (x > 0.35) break; }
+      // a pendant lamp
+      const by = y + 0.1, cord = Math.max(0.1, Math.min(1.3, yT - 0.05 - by)); cyl(0.006, 0.006, cord, dark, -0.55, by + cord / 2, -1.6, g, 4); const shade = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.17, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.7, side: THREE.DoubleSide })); shade.position.set(-0.55, by, -1.6); g.add(shade); glow(0xfff1d6, 0.055, -0.55, by - 0.05, -1.6, g); lamp(0xffecc8, 2.4, -0.55, by - 0.2, -1.4, g, 5); }
+    // the drafting table: a tilted board on two trestles, a sheet and a T-square on it, the roll of trace at its top edge
+    const tx = -2.75, tz = -1.75, tb = new THREE.Group(); tb.position.set(tx, floor + 0.98, tz); tb.rotation.x = 0.4; g.add(tb);
+    bx(2.5, 0.06, 1.35, pale, 0, 0, 0, tb); bx(1.5, 0.008, 0.95, sheetW, -0.25, 0.036, 0.02, tb, false); bx(2.1, 0.018, 0.06, wood, 0.05, 0.05, 0.36, tb); bx(0.08, 0.022, 0.42, wood, -0.98, 0.05, 0.36, tb); bx(2.5, 0.045, 0.05, wood, 0, 0.045, 0.68, tb);
+    const roll = cyl(0.075, 0.075, 1.2, new THREE.MeshStandardMaterial({ color: 0xf1e7c4, roughness: 0.6, transparent: true, opacity: 0.94 }), 0.45, 0.11, -0.52, tb, 16); roll.rotation.z = HALF;
+    for (const dx of [-0.95, 0.95]) { for (const dz of [-0.36, 0.36]) { const leg = bx(0.06, 0.98, 0.06, wood, tx + dx, floor + 0.49, tz + dz, g); leg.rotation.x = dz > 0 ? 0.16 : -0.16; } bx(0.05, 0.05, 0.78, wood, tx + dx, floor + 0.36, tz, g); }
+    // the stool, and a bin of tubes in the corner by the pier
+    cyl(0.19, 0.19, 0.05, wood, -0.75, floor + 0.6, -1.0, g, 16); for (let i = 0; i < 3; i++) { const lg = cyl(0.02, 0.02, 0.6, dark, -0.75 + 0.13 * Math.cos(i * 2.1), floor + 0.3, -1.0 + 0.13 * Math.sin(i * 2.1), g, 6); lg.rotation.z = 0.1 * Math.cos(i * 2.1); lg.rotation.x = -0.1 * Math.sin(i * 2.1); }
+    cyl(0.2, 0.17, 0.42, mat({ color: 0x8f8a80, roughness: 0.7 }), 0.4, floor + 0.21, -2.3, g, 14);
+    for (let i = 0; i < 4; i++) { const tu = cyl(0.04, 0.04, 0.78 + (i % 2) * 0.16, mat({ color: [0xe9e2cf, 0x2f4a6e, 0xd8cdb0, 0x8c3b2f][i], roughness: 0.7 }), 0.31 + (i % 2) * 0.16, floor + 0.5 + (i % 2) * 0.06, -2.36 + (i > 1 ? 0.12 : 0), g, 10); tu.rotation.z = 0.1 - i * 0.07; tu.rotation.x = -0.08; } },
   workshop(g, yT, yB) { const R = rnd(yT); const floor = yB + 0.15; const wood = mat({ color: 0xa88a62, roughness: 0.85 }), dark = mat({ color: 0x3a3632 }), red = mat({ color: 0xc0392b, roughness: 0.6 }), steel = mat({ color: 0x9aa0a6, roughness: 0.4, metalness: 0.6 });
     for (let y = yT - 2.2; y > floor + 1.6; y -= 3.2) {                                    // pegboards with tools, every few metres of wall
       const pb = bx(4.2, 2.2, 0.06, mat({ color: 0xd7c9a8, roughness: 0.95 }), -4.4, y, -2.74, g, false);
@@ -620,7 +682,7 @@ function deckFrame() { world.deck = null; if (deckIdx < 0) return;
   const mid = new THREE.Vector3(LAY.camX, cy, cz).addScaledVector(fwd, d).addScaledVector(right, (x0 + x1) / 2 * hw).addScaledVector(up, (y0 + y1) / 2 * hh);
   const w = (x1 - x0) * hw, h = (y1 - y0) * hh; const corner = (sx, sy) => mid.clone().addScaledVector(right, sx * w / 2).addScaledVector(up, sy * h / 2);
   world.deck = { win: deckIdx, mid, w, h, tl: corner(-1, 1), br: corner(1, -1), n: SECTIONS[deckIdx].pieces.length }; }
-PROPS.computer = function (g, yT, yB) { const D = world.deck; if (!D) return; const X = TIGER.x, G = world.groundY, P = CAMERA.pitch;
+PROPS.computer = function (g, yT, yB) { const D = world.deck; if (!D) return; const X = TIGER.x, G = Math.max(world.groundY, yB), P = CAMERA.pitch;   // G: what the desk's leg stands on — the grass when this is the last room, else the slab under it
   const beige = mat({ color: DECK.beige, roughness: 0.85 }), beige2 = mat({ color: 0xC8BDA3, roughness: 0.9 }), dark = mat({ color: DECK.dark, roughness: 0.6 }), wood = mat({ color: 0x9C7A52, roughness: 0.8 });
   const b = DECK.bezel, w = D.w, h = D.h, dep = DECK.depth;
   // the monitor: glass (the DOM strip sits on it), bezel, a shallow body (the pier's face is right behind), LED, grooves, badge
@@ -658,7 +720,7 @@ PROPS.computer = function (g, yT, yB) { const D = world.deck; if (!D) return; co
   for (let i = 0; i < 2; i++) bx(0.36, 0.014, 0.36, mat({ color: i ? 0x2A3B6B : 0x1C1C1E, roughness: 0.6 }), tx + 0.05 + i * 0.05, deskY + 0.01 + i * 0.016, tz + 1.35, g, false);
 };
 function buildWorld() {
-  world.objs.forEach((o) => scene.remove(o)); world.objs = []; world.ledges = []; world.floors = []; world.lamps = []; window.__world = world; window.__scene = scene;
+  world.objs.forEach((o) => scene.remove(o)); world.objs = []; world.ledges = []; world.floors = []; world.lamps = []; world.cursor = null; world.glowWalls = []; window.__world = world; window.__scene = scene;
   const X = TIGER.x, L = TIGER.ledgeY;
   // the landing: just after the meadow window arrives; the camera then settles a little lower so the grass and the whole tiger are in frame
   world.landS = R.meadow.top / vh + LAND_AT; world.camYMin = camYAt(world.landS) - (GT.ready ? (LAY.mobile ? GB.settleMobile : GB.settle) : 0);
@@ -694,14 +756,22 @@ function buildWorld() {
     const g = new THREE.Group(); scene.add(g); world.objs.push(g);
     const wt = themeTex(name, 'wall').clone(); wt.needsUpdate = true; wt.repeat.set(10, Hh / 4); const back = new THREE.Mesh(new THREE.PlaneGeometry(40, Hh), new THREE.MeshStandardMaterial({ map: wt, roughness: 0.95 })); back.position.set(0, (yTop + yBot) / 2, -2.8); back.receiveShadow = true; g.add(back);
     const st = themeTex(name, 'side').clone(); st.needsUpdate = true; st.repeat.set(3, Hh / 4); const side = new THREE.Mesh(new THREE.PlaneGeometry(12, Hh), new THREE.MeshStandardMaterial({ map: st, roughness: 0.95 })); side.position.set(-11, (yTop + yBot) / 2, 3.2); side.rotation.y = HALF; side.receiveShadow = true; g.add(side);
-    if (i > 0) { const yS = yTop; const slabM = new THREE.MeshStandardMaterial({ color: th.ink === 'light' ? 0x2a2622 : 0xb8b2a4, roughness: 0.95 });   // the slab above this room (its ceiling), with a hatch for the ladder
+    // a room whose walls are their own light (the blank page is white all over; the atelier's plaster holds the daylight): the ceiling slab keeps the
+    // key light off every wall, so these glow a little themselves, and come up with the floor's arrival (frame)
+    if (th.wallGlow && i > 0) for (const m of [back.material, side.material]) { m.emissive.set(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = th.wallGlow; m.userData.wall = true; world.glowWalls.push({ mat: m, floor: i - 1, base: th.wallGlow }); }
+    if (i > 0) { const yS = yTop; const slabM = new THREE.MeshStandardMaterial({ color: th.slab ?? (th.ink === 'light' ? 0x2a2622 : 0xb8b2a4), roughness: 0.95 });   // the slab above this room (its ceiling), with a hatch for the ladder
+      if (th.wallGlow) { slabM.emissive.set(th.slab ?? 0xb8b2a4); slabM.emissiveIntensity = th.wallGlow * 0.6; slabM.userData.wall = true; world.glowWalls.push({ mat: slabM, floor: i - 1, base: th.wallGlow * 0.6 }); }
       for (const [x0, x1] of [[-16, Math.max(X - 1.2, X - TIGER.pier)], [X + 1.2, 16]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.3, 5.3), slabM); m.position.set((x0 + x1) / 2, yS, -0.15); m.receiveShadow = true; m.castShadow = true; g.add(m); }
 }   // (no rim board at the hatch: now that the slab is seen, it cut across the tiger climbing through)
     const yProps = i === skins.length - 1 && name !== 'computer' ? Math.min(yTop - 3, Math.max(yBot, landedTop + 0.3)) : yBot;   // the meadow is tuned for the computer room
-    PROPS[name] && PROPS[name](g, yTop - (i > 0 ? 0.15 : 0), yProps + (i < skins.length - 1 ? 0.15 : 0));
+    const loft = i === skins.length - 1 && i > 0 && name !== 'computer' && yProps > yBot + 1;   // the last room when it is not the computer: its own floor, a loft over the meadow (the meadow's frame begins under it)
+    if (loft) { const slabM = new THREE.MeshStandardMaterial({ color: th.slab ?? (th.ink === 'light' ? 0x2a2622 : 0xb8b2a4), roughness: 0.95 });
+      for (const [x0, x1] of [[-16, Math.max(X - 1.2, X - TIGER.pier)], [X + 1.2, 16]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, 0.3, 5.3), slabM); m.position.set((x0 + x1) / 2, yProps, -0.15); m.receiveShadow = true; m.castShadow = true; g.add(m); } }
+    PROPS[name] && PROPS[name](g, yTop - (i > 0 ? 0.15 : 0), yProps + (i < skins.length - 1 || loft ? 0.15 : 0));
+    if (i > 0) { const seenG = new Set(); g.traverse((o) => { const m = o.isMesh && o.material?.userData?.glow ? o.material : null; if (!m || seenG.has(m)) return; seenG.add(m); m.userData.wall = true; world.glowWalls.push({ mat: m, floor: i - 1, base: m.userData.glow }); }); }
     // the room's lamps and glowing things, for the lights coming on as you arrive (B1): each keeps its own base, position and turn in the order
     if (i > 0) { const seen = new Set(); let n = 0; g.updateMatrixWorld(true);
-      g.traverse((o) => { const isLamp = o.isPointLight, m = o.isMesh && o.material && o.material.emissive && o.material.emissive.getHex() !== 0 && o.material.emissiveIntensity > 0 ? o.material : null;
+      g.traverse((o) => { const isLamp = o.isPointLight, m = o.isMesh && o.material && o.material.emissive && o.material.emissive.getHex() !== 0 && o.material.emissiveIntensity > 0 && !o.material.userData.wall ? o.material : null;
         if (!isLamp && (!m || seen.has(m))) return; if (m) seen.add(m);
         const p = o.getWorldPosition(new THREE.Vector3()); n++;
         world.lamps.push({ floor: i - 1, light: isLamp ? o : null, mat: m, base: isLamp ? o.intensity : m.emissiveIntensity, p, r: frac(Math.sin(n * 12.9898 + i * 78.233) * 43758.5453), kind: name, st: lampState(`${i}:${n}`) }); }); } }
@@ -709,6 +779,7 @@ function buildWorld() {
   // the card's centre (on phones the card is laid out from its top, so add half its height): the object's middle-of-the-screen moment
   document.querySelectorAll('.card').forEach((el) => { const r = el.getBoundingClientRect(); const top = r.top + window.scrollY + (LAY.mobile ? r.height / 2 : 0); const sC = (top - vh / 2) / vh; const y = hipsGlued(sC) - 0.9; el.dataset.s = sC;
     const th = THEMES[el.closest('.window').dataset.theme] || THEMES.stone;
+    if (th.ledge) { world.ledges.push({ s: sC, el, seed: 0, flame: null, light: null, base: 0, glanced: false, floor: +el.closest('.window').id.slice(3), ann: el.classList.contains('on') }); return; }
     const g = new THREE.Group(); scene.add(g); world.objs.push(g);
     const w = LEDGE_X[1] - LEDGE_X[0], cx = (LEDGE_X[0] + LEDGE_X[1]) / 2;
     const slab = new THREE.Mesh(new THREE.BoxGeometry(w, 0.5, 2.2), slabMat); slab.position.set(cx, y - 0.25, -1.7); slab.castShadow = true; slab.receiveShadow = true; g.add(slab);
@@ -1187,7 +1258,7 @@ const titleCase = (t) => String(t).toLowerCase().replace(/(^|\s)\S/g, (c) => c.t
 const dlgDyn = { floors: () => SECTIONS.filter((x) => x.pieces && x.pieces.length).map((x) => `<p><b>${esc(x.num)} ${esc(titleCase(x.title))}</b> — ${esc(x.sub)}: ${x.pieces.map((i) => esc(PIECES[i].name)).join(', ')}.</p>`).join(''),
                  tools: () => `<p>${esc((WRITEUP_LIB.software || []).map((x) => x.name).join(', '))}.</p>` };
 const paraHTML = (t) => (/^%(floors|tools)$/.test(t.trim()) ? dlgDyn[t.trim().slice(1)]()      // the live facts
-  : `<p>${t.split('\n').map((l) => (/^@\s*/.test(l) ? `<a href="mailto:${COPY.footer.email}">${esc(l.replace(/^@\s*/, ''))}</a>` : esc(l))).join('<br>')}</p>`);   // a line starting with @ is the email link
+  : `<p>${t.split('\n').map((l) => (/^@\s*/.test(l) ? `<a href="mailto:${COPY.footer.email}">${esc(l.replace(/^@\s*/, ''))}</a>` : esc(tpl(l)))).join('<br>')}</p>`);   // a line starting with @ is the email link
 function dlgLine(who, html, cls = '') { const el = document.createElement('div'); el.className = 'line ' + cls; el.innerHTML = `<span class="k mono">${esc(who)}</span><div class="t">${html}</div>`; dlgLog.appendChild(el);
   if (!REDUCE) gsap.fromTo(el, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.55, ease: 'reveal' }); return el; }
 const dlgScroll = () => requestAnimationFrame(() => dlgLog.scrollTo({ top: dlgLog.scrollHeight, behavior: REDUCE ? 'auto' : 'smooth' }));
@@ -1237,7 +1308,7 @@ function lampK(Lp, floor, kind, s, dt) { const x = crossS(floor), a0 = x + LIGHT
   S.t += dt; S.k = S.on ? flickT(S.t, kind) : Math.max(0, S.k - dt * 6); return S.k; }
 // C1 + C2 + D2 for one floating object, from a = its centre's distance from the screen's centre in screens (+ = still below)
 function cardFrame(L, a, dt) { const el = L.el, abs = Math.abs(a);
-  L.show ??= el.classList.contains('show-spot') ? 'spot' : el.classList.contains('show-print') ? 'print' : '';
+  L.show ??= el.classList.contains('show-spot') ? 'spot' : el.classList.contains('show-print') ? 'print' : el.classList.contains('show-prompt') ? 'prompt' : el.classList.contains('show-tape') ? 'tape' : '';
   const on = L.ann ? abs < 0.44 : abs < 0.34; if (on !== L.ann) { L.ann = on; el.classList.toggle('on', on); }     // C1: number + name announce at the middle
   setVar(el, '--rise', 1 - smooth(clamp((0.62 - a) / 0.5, 0, 1)));                                           // C2: up out of its shadow on the way in,
   setVar(el, '--sink', smooth(clamp((-a - 0.25) / 0.45, 0, 1)));                                              // back down on the way out,
@@ -1245,11 +1316,18 @@ function cardFrame(L, a, dt) { const el = L.el, abs = Math.abs(a);
   setVar(el, '--dim', smooth(clamp((abs - 0.22) / 0.45, 0, 1)));                                              // and the ones not in the middle step back
   // D2 workshop: the drawing shows while the object comes into view, then the part prints into it, bottom up, by the time it is centred
   if (L.show === 'print') setVar(el, '--p', smooth(clamp((0.32 - a) / 0.32, 0, 1)));
+  // D2 the blank page: the line Kay gave the agent types itself as the object comes up (letters by scroll), then the object comes back in rows, like a result
+  if (L.show === 'prompt') { const S = SHOW.prompt, pe = L.pe === undefined ? (L.pe = el.querySelector('.pline')) : L.pe;
+    if (pe) { const k = REDUCE ? 1 : clamp((S.type[0] - a) / (S.type[0] - S.type[1]), 0, 1), n = Math.round(k * pe._t.length);
+      if (n !== pe._n) { pe._n = n; pe._pt.textContent = pe._t.slice(0, n); pe._pr.textContent = pe._t.slice(n); pe.classList.toggle('done', k >= 1); pe.classList.toggle('typing', k > 0); } }
+    const r = REDUCE ? 1 : clamp((S.ret[0] - a) / (S.ret[0] - S.ret[1]), 0, 1); setVar(el, '--ret', Math.ceil(r * S.rows - 1e-6) / S.rows); }
+  // D2 the atelier: the tape comes down onto the piece as it reaches the middle
+  if (L.show === 'tape') setVar(el, '--tp', REDUCE ? 1 : smooth(clamp((SHOW.tape.stick[0] - a) / (SHOW.tape.stick[0] - SHOW.tape.stick[1]), 0, 1)));
   if (L.show === 'spot') { const S = el._spot || (el._spot = { on: false, t: 0, k: 0 }), want = S.on ? abs < 0.46 : abs < 0.4;   // D2 bar: a spotlight finds it (state on the element: survives a rebuild)
     if (want && !S.on) { S.on = true; S.t = 0; } else if (!want) S.on = false;
     S.t += dt; S.k = S.on ? flickT(S.t, 'spot') : Math.max(0, S.k - dt * 5); setVar(el, '--lit', S.k); setVar(el, '--b', 0.1 + 0.9 * Math.min(1, S.k)); } }
 // the ink of the nav and the lift's display: dark rooms (and the workshop until its lights are on) want paper; over paper, ink.
-const arriveK = (i, s) => smooth(seg(s, [crossS(i) + LIGHTS.on[0], crossS(i) + LIGHTS.on[1] + 0.15]));
+const arriveK = (i, s) => smooth(seg(s, arriveOf(i)));
 function darkAt(y, s) { const w = R.inks.find((r) => scroll + y >= r.top && scroll + y < r.top + r.h); if (!w) return null;
   return { w, dark: THEMES[w.theme].ink === 'light' || (w.fl >= 0 && s > crossS(w.fl) - 0.35 && arriveK(w.fl, s) < 0.5) }; }
 // the lift sits low on the left: at the end of a light floor over a dark one it is over the floor itself — the next room's ceiling slab,
@@ -1260,7 +1338,7 @@ function overDarkFloor(w) { const nx = w.fl >= 0 ? SECTIONS[w.fl + 1] : null, yS
   inkRay.setFromCamera(inkNdc.set((40 / vw) * 2 - 1, -(((vh - 30) / vh) * 2 - 1)), camera); const o = inkRay.ray.origin, d = inkRay.ray.direction;
   return d.z < -1e-4 && o.y + d.y * ((-2.8 - o.z) / d.z) < yS + 0.15; }
 function inkFrame(s, landed) { const top = darkAt(50, s), bottom = darkAt(vh - 30, s), meadowNav = !!top && top.w.top === R.meadow.top;
-  const navMode = !top ? '' : landed && meadowNav ? 'split' : top.dark && !landed ? 'light' : '';
+  const navMode = !top ? '' : landed && meadowNav ? (LAST_DARK ? 'split' : '') : top.dark && !landed ? 'light' : '';
   if (navMode !== T.navMode) { T.navMode = navMode; document.documentElement.classList.toggle('nav-light', navMode === 'light'); document.documentElement.classList.toggle('nav-split', navMode === 'split'); }
   liftEl.classList.toggle('light', !!bottom && (bottom.dark || overDarkFloor(bottom.w)));
   navOnPaper(); }
@@ -1280,6 +1358,7 @@ function liftFrame(s, camY, under) { const n = SECTIONS.length; let f = -1; for 
   const mins = Math.floor(PROG.secs / 60); if (mins !== T.liftM) { T.liftM = mins; $('lift-time').textContent = mins >= 1 ? ptl(PL.time, { m: mins }) : ''; }
   const d = `↓ ${Math.max(0, -camY).toFixed(1)} m`; if (d !== T.liftD) { T.liftD = d; liftDepth.textContent = d; } }
 const deckSlides = [...document.querySelectorAll('#deck .slide')], deckCrt = $('deck-crt');
+const arrWins = SECTIONS.map((sec, i) => (THEMES[sec.theme].arrive ? $('win' + i) : null));
 
 // ───────────────────────── Frame ─────────────────────────
 let last = performance.now(), shoreMix = 0, vel = 0, lastScroll = 0, saidShore = false, state = '';
@@ -1408,6 +1487,9 @@ function frame(now) {
     key.intensity = paper ? 1.3 : th.key * ek; key.color.set(paper ? 0xFFFFFF : th.keyColor); hemi.intensity = paper ? 1.35 : th.hemi * ek; hemi.color.set(paper ? 0xFFFFFF : th.hemiSky); hemi.groundColor.set(paper ? 0xE6E6E6 : th.hemiGround); camLight.intensity = 0; }
   if (world.alley) { const A = world.alley, k = ENTRY.lamp * (1 + 0.025 * Math.sin(t * 7.3) + 0.015 * Math.sin(t * 13.1));   // the alley lamp: the opening's beam, then on, with a buzz
     A.spot.intensity = ALLEY.lamp.intensity * k; A.cone.material.opacity = ALLEY.lamp.cone * k; A.bulb.material.emissiveIntensity = 1.8 * k; }
+  arrWins.forEach((el, i) => { if (el) setVar(el, '--arr', arriveK(i, s)); });                 // a floor with its own arrival: its words follow its light
+  if (world.cursor) world.cursor.visible = REDUCE || frac(t / 1.05) < 0.5;
+  for (const W of world.glowWalls) W.mat.emissiveIntensity = W.base * arriveK(W.floor, s);
   // nav ink flips only while the nav sits inside a dark window (Léo's toggleColor rule)
   liftFrame(s, camY, underLift); inkFrame(s, landed);            // B2 + the ink of the nav and the lift
 

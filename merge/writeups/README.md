@@ -20,7 +20,7 @@ Pictures are always named by their published path, `assets/projects/<slug>/<file
 {
   "slug": "levelup",                 // file name; also assets/projects/<slug>/ for its pictures
   "name": "LevelUp",
-  "floor": "engineering",            // engineering | design | analytics | backlog (backlog = not on the site)
+  "floor": "engineering",            // ai | engineering | design | analytics | art | backlog (backlog = not on the site)
   "onSite": true,
   "template": "engineering",         // stage list the blocks follow (_studio.json → templates)
   "status": "draft",                 // draft | review | approved

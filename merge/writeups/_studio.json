@@ -120,12 +120,68 @@
           "hint": "What I'd test or build next."
         }
       ]
+    },
+    "build": {
+      "name": "Built with AI (proposal)",
+      "stages": [
+        {
+          "key": "problem",
+          "label": "Problem",
+          "hint": "What was slow, missing or wrong, and for whom."
+        },
+        {
+          "key": "spec",
+          "label": "Spec",
+          "hint": "What I wrote before any code: the brief, the loop, the done-when, the non-goals."
+        },
+        {
+          "key": "rules",
+          "label": "Standing rules",
+          "hint": "What the agent may never do, what counts as true, who decides."
+        },
+        {
+          "key": "build",
+          "label": "Directing the build",
+          "hint": "How I worked with the agent: what I asked for, what I checked, what broke."
+        },
+        {
+          "key": "use",
+          "label": "In use",
+          "hint": "What it does every day, with numbers."
+        },
+        {
+          "key": "measure",
+          "label": "What I measure",
+          "hint": "How I know it works, and what is not there yet."
+        },
+        {
+          "key": "next",
+          "label": "Next",
+          "hint": "What comes next and what building this way taught me."
+        }
+      ]
     }
   },
   "floors": [
     {
-      "id": "engineering",
+      "id": "ai",
       "num": "01",
+      "title": "BUILT WITH AI",
+      "sub": "agents · apps · films · this site",
+      "software": [
+        "claude"
+      ],
+      "suggest": [
+        "cursor",
+        "chatgpt",
+        "midjourney",
+        "runway"
+      ],
+      "classes": []
+    },
+    {
+      "id": "engineering",
+      "num": "02",
       "title": "ENGINEERING",
       "sub": "product · mechanical · clinical",
       "software": [
@@ -154,9 +210,9 @@
     },
     {
       "id": "design",
-      "num": "02",
+      "num": "03",
       "title": "DESIGN & INTERACTION",
-      "sub": "games · apps · motion · vr · stage",
+      "sub": "games · apps · motion · vr",
       "software": [
         "godot",
         "twine",
@@ -173,21 +229,18 @@
       "classes": [
         "dsgn241",
         "dsgn320",
-        "art210",
         "rtvf360",
         "rtvf376-vr",
         "rtvf376-world",
         "rtvf376-film",
         "rtvf190",
-        "theatre332-1",
         "dis2026",
-        "civenv385-1",
         "rtvf358"
       ]
     },
     {
       "id": "analytics",
-      "num": "03",
+      "num": "04",
       "title": "ANALYTICS & STRATEGY",
       "sub": "optimization · pricing · market sizing · finance",
       "software": [
@@ -210,6 +263,25 @@
         "iems340",
         "civenv205",
         "compsci260"
+      ]
+    },
+    {
+      "id": "art",
+      "num": "05",
+      "title": "VISUAL ART",
+      "sub": "architecture · stage · drawing",
+      "software": [
+        "revit"
+      ],
+      "suggest": [
+        "illustrator",
+        "procreate",
+        "rhino"
+      ],
+      "classes": [
+        "civenv385-1",
+        "art210",
+        "theatre332-1"
       ]
     }
   ],
@@ -619,6 +691,55 @@
       "name": "ChatGPT",
       "group": "design",
       "abbr": "GPT"
+    },
+    {
+      "id": "typescript",
+      "name": "TypeScript",
+      "group": "code",
+      "abbr": "TS",
+      "hex": "#3178C6"
+    },
+    {
+      "id": "nextjs",
+      "name": "Next.js",
+      "group": "code",
+      "abbr": "N",
+      "hex": "#111111"
+    },
+    {
+      "id": "playwright",
+      "name": "Playwright",
+      "group": "code",
+      "abbr": "Pw",
+      "hex": "#2EAD33"
+    },
+    {
+      "id": "sqlite",
+      "name": "SQLite",
+      "group": "code",
+      "abbr": "SQ",
+      "hex": "#0F80CC"
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "group": "code",
+      "abbr": "Cu",
+      "hex": "#111111"
+    },
+    {
+      "id": "gsap",
+      "name": "GSAP",
+      "group": "code",
+      "abbr": "GS",
+      "hex": "#0AE448"
+    },
+    {
+      "id": "word",
+      "name": "Microsoft Word",
+      "group": "data",
+      "abbr": "W",
+      "hex": "#2B579A"
     }
   ],
   "softwareGroups": {
@@ -1104,7 +1225,10 @@
       "Mechanism design",
       "Hardware sourcing",
       "Manufacturing planning",
-      "Version control & debugging"
+      "Version control & debugging",
+      "Agent-directed building",
+      "Interface design",
+      "Brand identity"
     ],
     "Testing": [
       "User testing",
