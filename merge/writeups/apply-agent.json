@@ -1,0 +1,147 @@
+{
+  "slug": "apply-agent",
+  "name": "Apply Agent",
+  "floor": "ai",
+  "onSite": true,
+  "template": "build",
+  "status": "approved",
+  "oneLiner": "An agent that runs my job search with me in the loop: it never invents a fact and never presses Submit.",
+  "context": {
+    "course": "",
+    "when": "October 23, 2026 – present",
+    "team": "Solo; Claude Code wrote the code",
+    "partner": "",
+    "role": "Designer and product owner — the spec, the standing rules, every product decision, daily use"
+  },
+  "software": [
+    "claude",
+    "python",
+    "javascript",
+    "github"
+  ],
+  "skills": [
+    {
+      "name": "Problem framing",
+      "evidence": "problem"
+    },
+    {
+      "name": "Technical writing",
+      "evidence": "spec"
+    },
+    {
+      "name": "Agent-directed building",
+      "evidence": "build"
+    },
+    {
+      "name": "Test protocols",
+      "evidence": "measure"
+    },
+    {
+      "name": "Version control & debugging",
+      "evidence": "broke"
+    }
+  ],
+  "classes": [],
+  "cover": "assets/projects/apply-agent/board-window.webp",
+  "brief": {
+    "problem": "I apply to several roles a day across product, design, games and hardware. Fitting a one-page resume where every bullet fills exactly two lines, re-entering the same forms and tracking replies across two spreadsheets, a Notion table and my inbox ate the time, and going faster could not cost accuracy: every line has to be something I can defend in an interview.",
+    "solution": "One local app I specced and directed Claude Code to build: find, read, prepare, I review, fill, I submit, track, learn. Resume lines come word for word from a bank I verified, every number in a letter traces back to my own facts, and the browser agent stops at the review page. Submit is mine, enforced in code.",
+    "impact": "An application that used to take about an hour takes about fifteen minutes. First five days: 350 postings found, 265 read, 13 submitted, about $15 of model calls, 165 commits at my direction. The spec went through seven versions in two weeks because I used each piece on real applications the day it shipped."
+  },
+  "blocks": [
+    {
+      "id": "problem",
+      "stage": "problem",
+      "title": "An hour per application, most of it formatting",
+      "text": "I apply to roles across product, design, games and hardware, several a day. The slow parts were never the thinking: fitting a one-page resume where every bullet fills exactly two lines, re-entering the same experience into Workday for the tenth time, and tracking replies across two spreadsheets, a Notion table and my inbox.\n\nGoing faster could not cost accuracy. Every line on a resume has to be something I can defend in an interview, so a tool that writes about me from imagination would be worse than no tool.",
+      "layout": "text",
+      "media": []
+    },
+    {
+      "id": "spec",
+      "stage": "spec",
+      "title": "Seven versions of a Markdown spec in two weeks",
+      "text": "Before any code I drafted a spec with Claude and kept it in the repo next to the code. It names the daily loop — find, read, prepare, I review, fill, I submit, track, learn — gives every step an owner and a done-when, and lists the non-goals: no auto-submit, ever; no mass-apply mode; no LinkedIn automation.\n\nI took it through seven versions in about two weeks, because I used each piece on real applications the day it shipped and could see right away where my requirements had been unclear.",
+      "layout": "text",
+      "media": []
+    },
+    {
+      "id": "rules",
+      "stage": "rules",
+      "title": "What it may never do lives in code",
+      "text": "These rules are enforced in code, so no prompt and no text on a job page can talk the agent out of them.\n\n- **Press Submit.** The form filler never clicks a button that reads submit, apply, next, continue or save, and never presses Enter. It waits for me.\n- **Fill with files I didn't approve.** Each file is checked by SHA-256 against what I approved before the tab opens.\n- **Touch my accounts.** No passwords, no new accounts, no 2FA, no CAPTCHAs; each one pauses the fill and becomes a step on my list.\n- **Answer legal or demographic questions.** Mine, unless I set the answer myself.\n- **Write to anyone.** Nothing goes out without my approval of the exact text; Gmail is read-only.\n- **Work around a website.** Official job-board APIs, an honest user agent, no LinkedIn automation.\n- **Delete anything.** Archive only, with an Undo.",
+      "layout": "text",
+      "media": []
+    },
+    {
+      "id": "truth",
+      "stage": "rules",
+      "title": "The model is never the source of a fact about me",
+      "text": "The worst thing a resume tool can do is make me sound better than I am. Every bullet comes word for word from my bank, where each one carries a status — ok, check, blocked or never — and a never-say list runs as a lint on every resume, letter and answer.\n\nA fact check traces every number, name and leadership verb in a letter back to my own facts; a number the model made up blocks approval, and when the model revises a letter my sentences are put back word for word. Company research keeps a fact card only if its quote is really on the stored page. A job page is data: a line addressed to an AI is flagged to me and ignored.",
+      "layout": "text",
+      "media": []
+    },
+    {
+      "id": "build",
+      "stage": "build",
+      "title": "I directed; Claude Code typed",
+      "text": "I designed it and directed Claude Code, which wrote the code. My part was the spec and the standing rules, every product decision, checking each change on real applications, and using it every day.\n\nMost features started as something I ran into while applying: the posting should be read in the background, not behind a button; let me move resume pieces around like a puzzle; a small edit to a letter should not need a rewrite; show me what the model is thinking instead of a spinner.\n\nFive days in: 165 commits at my direction, about 30,000 lines of TypeScript, JavaScript and Python and 13,000 lines of tests. By November 10, 247 commits that are not automatic backups.",
+      "layout": "text-media",
+      "media": [
+        {
+          "src": "assets/projects/apply-agent/board.webp",
+          "caption": "The board on demo data with fictional companies: a job picked for Today shows its preparation as it runs and moves to Applying by itself when it is ready for me.",
+          "kind": "screen"
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "stage": "build",
+      "title": "Two lines a bullet, and Word is the judge",
+      "text": "My resume rule is one page, every bullet exactly two lines. A character count cannot promise that, so Word is the judge: the engine fills my own Word template with python-docx, exports a PDF through Word and measures where each bullet breaks.\n\nFor each job it picks the verified bullets that best cover the posting's terms, fills the page to 96 to 100 percent, renders once and retries without any bullet Word sets badly. A resume it cannot fit comes back to me with one reason. Forty bullets across my presets did not fill two lines; a fit pass that offers a fuller telling of the same facts brought that down to 14.",
+      "layout": "text",
+      "media": []
+    },
+    {
+      "id": "use",
+      "stage": "use",
+      "title": "Two lanes: craft for the top jobs, speed for the rest",
+      "text": "Not every job deserves the same time. For a top job I answer one or two hook questions in my own words and pick from five outline cards; every part of a card cites a source — a company fact, a quote from the posting, a bullet from my bank — and only then does the model write. An express job gets one card: the resume, the letter or no letter, the short answers; one key approves exactly what is on screen and queues the fill. Once I set a lane, nothing the agent learns later moves it.\n\nAn application that used to take me about an hour now takes about fifteen minutes.",
+      "layout": "text",
+      "media": []
+    },
+    {
+      "id": "numbers",
+      "stage": "use",
+      "title": "First five days, October 23 to 27",
+      "text": "! What | Count\nNew postings found | 350\nJobs scored | 299\nPostings read and parsed | 265\nApplication forms read | 264\nApplications submitted through it | 13\nModel calls | 791, about $15\n\nBy November 10 the app held 1,987 jobs, 82 marked submitted, 177 resume versions and 134 letter versions.",
+      "layout": "facts",
+      "media": []
+    },
+    {
+      "id": "measure",
+      "stage": "measure",
+      "title": "The number I most want to move is 0.22",
+      "text": "A second, read-only model pass reviews every letter; its edits are cards I accept or skip. Each letter I approved is also redrafted blind — its own letter and that company's material removed — and scored against what I approved: 0.22 similarity against a target of 0.6. Not there yet.\n\nMy first letter took ten versions; the target for top jobs is a median of three. On 251 test postings, 162 still got the resume a posting-blind run would give, so the limit is my bank's vocabulary, not the matching. Fifty test files run on saved fixtures and copies of the database, never on my real data.",
+      "layout": "text",
+      "media": []
+    },
+    {
+      "id": "broke",
+      "stage": "build",
+      "title": "Using it every day found the failures fast",
+      "text": "Four Word exports at once froze Word; exports now run one at a time behind a lock. The PDF library I started with quit Word and hung the server; a small exporter drives Word through JavaScript for Automation and never quits it.\n\nSome emails look like rejections and are not — “Unfortunately Tuesday no longer works, could we move your interview?” — so a no only counts when it is actually said, and every change the inbox reader makes has an Undo. A letter took 88 seconds behind a spinner; the model's running summary now shows from about six seconds. One site turned the automated browser away. Not worked around: that job gets a button to open the form in my own browser.",
+      "layout": "text",
+      "media": []
+    },
+    {
+      "id": "next",
+      "stage": "next",
+      "title": "What is next, and why the code stays private",
+      "text": "A full twenty-job run with me at the laptop before express mode is on by default. Forms behind a sign-in, Workday first, with one real fill while I watch. Blind letters closer to the ones I approve; the replay score is the number to watch.\n\nSince November 3 the app also holds this portfolio's Studio, so one memory feeds my resumes, my letters and these write-ups. The code stays private because it holds my personal data. I am happy to walk through it live.",
+      "layout": "text",
+      "media": []
+    }
+  ]
+}
