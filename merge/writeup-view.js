@@ -97,8 +97,8 @@ function blockHTML(b, stage, num, opts = {}) {
 
 // Two versions of a write-up (Kay, 2026-10-05): the short one — problem / solution / impact / tools, read in about 30 s — is what the panel
 // opens on; a tab switches to the whole process. `p.brief` holds the three texts (the tools are `p.software`); without it, only the process shows.
-const LABELS = { brief: 'In short', full: 'The whole process', problem: 'Problem', solution: 'Solution', impact: 'Impact', tools: 'Tools', more: 'Read the whole process' };
-const BRIEF_KEYS = ['problem', 'solution', 'impact'];
+const LABELS = { brief: 'In short', full: 'The whole process', problem: 'Problem', solution: 'Solution', ai: 'The AI decision', impact: 'Impact', tools: 'Tools', more: 'Read the whole process' };
+const BRIEF_KEYS = ['problem', 'solution', 'ai', 'impact'];   // `ai` (2026-11-11): one line on what the model does, what code does, what stays Kay's — only where AI shaped the design
 export const hasBrief = (p) => BRIEF_KEYS.some((k) => String(p?.brief?.[k] || '').trim());
 const words = (t) => (String(t || '').match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || []).length;
 // reading time at 220 words a minute: the short version to the next 15 s, the process to the minute — so the tabs say what they cost
