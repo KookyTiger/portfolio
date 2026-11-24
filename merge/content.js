@@ -176,6 +176,8 @@ export const TIGER = {
 export const COPY = {
   nav:    { name: 'KookyTiger', sub: 'Zishu Kay Tu', links: ['Work', 'About', 'Archives'] },
   card:   { ai: 'with' },                                             // the AI mark beside a project's name: "with Claude Code · Midjourney"
+  // the Work index (Kay, 2026-11-23): the building's directory, opened by Work in the nav. {n} projects, {f} floors; `ai` marks a row made with an AI tool
+  index:  { title: 'Work', count: '{n} projects · {f} floors', ladder: 'or take the ladder, floor by floor', close: 'Esc to close', ai: 'AI' },
   entry:  { hint: 'Click the tiger', hintTouch: 'Tap the tiger', sub: 'or scroll', dark: '- who turned the light off? -' },   // the opening: the line that shows in the dark after the tiger's hello
   header: { statement: ['{N_CAP} floors down.', 'A monster on each.'], scroll: 'Scroll to descend' },
   hero:   { words: ['KOOKY', 'T-SHAPED', 'TIGER'], reveal: ['MADE + RTVF', 'NORTHWESTERN ’27', 'WUHAN → EVANSTON'], indication: '(Click the tiger)' },

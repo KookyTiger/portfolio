@@ -54,7 +54,7 @@ const OLD_FLOORS = ['engineering', 'design', 'analytics'];          // the floor
   PIECES.forEach((p) => { const c = t.cards?.[p.slug]; if (!c) return;
     if (c.name) p.name = c.name; if (c.category) p.catName = c.category; if (c.year != null) p.year = c.year;
     if (c.tags != null) p.meta = String(c.tags).split('·').map((x) => x.trim()).filter(Boolean);
-    if (c.desc != null) p.desc = c.desc; if (c.take != null) p.take = c.take; if (c.prompt != null) p.prompt = c.prompt; if (c.ai != null) p.aiLine = c.ai; });
+    if (c.desc != null) p.desc = c.desc; if (c.take != null) p.take = c.take; if (c.prompt != null) p.prompt = c.prompt; if (c.ai != null) p.aiLine = c.ai; if (c.outcome != null) p.outcome = c.outcome; });
   (t.sections || []).forEach((s, i) => { const S = SECTIONS.find((x) => x.id === (s.id || OLD_FLOORS[i])); if (!S) return; S.at = i;
     ['title', 'sub'].forEach((k) => { if (s[k] != null) S[k] = s[k]; }); if (Array.isArray(s.value) && s.value.length) S.value = s.value; });
   const deep = (to, from) => Object.entries(from || {}).forEach(([k, v]) => { if (v && typeof v === 'object' && !Array.isArray(v)) deep(to[k] ||= {}, v); else if (v != null) to[k] = v; });
@@ -97,8 +97,8 @@ if (!STUDIO) { PROG.visits++; progSave(); }
 addEventListener('pagehide', progSave);
 const PL = COPY.progress, ptl = (t, o) => tpl(String(t || '')).replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
 const toastEl = $('toast'); const toastQ = []; let toastT = null;
-function toast(text) { toastQ.push(text); if (!toastT && !panelOpen) toastNext(); }   // an open panel covers the toast: it waits for the close
-function toastNext() { if (panelOpen) { toastT = null; return; } const t = toastQ.shift(); if (!t) { toastT = null; return; } toastEl.textContent = t; toastEl.classList.add('on'); toastT = setTimeout(() => { toastEl.classList.remove('on'); toastT = setTimeout(toastNext, 450); }, 3200); }
+function toast(text) { toastQ.push(text); if (!toastT && !panelOpen && !ixOpen) toastNext(); }   // an open panel covers the toast: it waits for the close
+function toastNext() { if (panelOpen || ixOpen) { toastT = null; return; } const t = toastQ.shift(); if (!t) { toastT = null; return; } toastEl.textContent = t; toastEl.classList.add('on'); toastT = setTimeout(() => { toastEl.classList.remove('on'); toastT = setTimeout(toastNext, 450); }, 3200); }
 function ach(id, text) { if (PROG.ach.has(id)) return; PROG.ach.add(id); progSave(); toast(text); }
 const seenKey = (pi) => PIECES[pi].slug || 'p' + pi;
 const seenN = () => PIECES.reduce((n, p, i) => n + (PROG.seen.has(seenKey(i)) ? 1 : 0), 0);   // of the projects on the site now
@@ -115,7 +115,7 @@ $('intro').style.setProperty('--n', INTRO_SCREENS);
 const navMask = (x, i) => `<span class="m" style="--d:${(i * 0.08).toFixed(2)}s"><span class="mi">${x}</span></span>`;   // the nav's words rise in order when the world opens (A3)
 $('nav-brand').innerHTML = `${navMask(COPY.nav.name, 0)}<span class="sub">${COPY.nav.sub}</span>`;
 $('nav-links').innerHTML = navMask(COPY.nav.tagline || 'Product, film, games, analytics', 1);
-$('nav-right').innerHTML = COPY.nav.links.map((l, i) => `<a href="#" data-to="${['title0', 'intro', 'archives'][i]}">${navMask(l, i + 2)}</a>`).join('');
+$('nav-right').innerHTML = COPY.nav.links.map((l, i) => `<a ${i ? `href="#" data-to="${['title0', 'intro', 'archives'][i]}"` : 'href="#work" data-ix'}>${navMask(l, i + 2)}</a>`).join('');   // Work opens the index (2026-11-23); it used to scroll to the first floor, which is the index's last line now
 $('h-statement').innerHTML = COPY.header.statement.map(tpl).join('<br>');
 $('h-scroll').textContent = COPY.header.scroll;
 $('hero-words').innerHTML = COPY.hero.words.map((w, i) => `<span class="word"><span class="main">${w}</span><span class="alt"><span class="t">${String(COPY.hero.reveal[i] ?? '').replace(/\//g, '/<wbr>')}</span></span></span>`).join('') + `<div class="ind">${COPY.hero.indication}</div>`;
@@ -151,8 +151,9 @@ const aiOf = (p) => (WRITEUPS[p.slug]?.software || []).filter((id) => AI_TOOLS.i
 const aiMark = (p, on) => { const a = on ? aiOf(p) : []; return a.length ? `<p class="ai mono"><span class="mi"><i aria-hidden="true"></i>${COPY.card?.ai || 'with'} ${a.join(' · ')}</span></p>` : ''; };
 // the prompt line (floor 01): one line Kay gave the agent — a prompt, or a line of its spec or rules — typed by scroll before the object comes back
 const escA = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const outLine = (p) => (p.outcome ? `<p class="out"><span class="mi">${p.outcome}</span></p>` : '');   // the outcome: one short line under the name, announced with it (2026-11-23; `_site.json → cards.<slug>.outcome`)
 const promptLine = (p) => (p.prompt ? `<p class="pline mono" data-t="${escA(p.prompt)}" aria-label="${escA(p.prompt)}"><span class="ps" aria-hidden="true">&gt;</span><span class="pt" aria-hidden="true"></span><i class="caret" aria-hidden="true"></i><span class="pr" aria-hidden="true">${escA(p.prompt)}</span></p>` : '');
-const cardText = (p, pi, show, mark) => `<div class="text">${show === 'prompt' ? promptLine(p) : ''}<div class="label"><p class="eyebrow mono"><span class="mi">${eyebrowOf(p, pi)}</span></p><h2><span class="mi">${p.name}</span></h2>${aiMark(p, mark)}</div>
+const cardText = (p, pi, show, mark) => `<div class="text">${show === 'prompt' ? promptLine(p) : ''}<div class="label"><p class="eyebrow mono"><span class="mi">${eyebrowOf(p, pi)}</span></p><h2><span class="mi">${p.name}</span></h2>${aiMark(p, mark)}${outLine(p)}</div>
     <div class="detail"><p class="desc">${p.desc}</p><p class="take">${p.take}</p>${mark && p.aiLine && aiOf(p).length ? `<p class="ailine">${p.aiLine}</p>` : ''}<p class="more mono">${COPY.cursor.card} ↗</p></div></div>`;
 SECTIONS.forEach((sec, w) => {
   const last = w === SECTIONS.length - 1; const idx = sec.pieces; const dark = THEMES[sec.theme].ink === 'light'; const show = FLOOR_STYLE[sec.theme]?.show;
@@ -222,7 +223,7 @@ $('foot-words').innerHTML = COPY.footer.words.map((w) => `<span class="word spli
 $('foot-bottom').innerHTML = `<span>${COPY.footer.bottom[0]} · ${COPY.footer.bottom[1]}</span><a href="mailto:${COPY.footer.email}">${COPY.footer.email}</a><span>${COPY.footer.bottom[2]}</span>`;
 
 // ───────────────────────── Project detail panel (slides in from the left; the tiger keeps hanging on the right) ─────────────────────────
-const panel = $('panel'), panelInner = $('panel-inner'), panelScrim = $('panel-scrim'); let panelOpen = false, panelFrom = null;
+const panel = $('panel'), panelInner = $('panel-inner'), panelScrim = $('panel-scrim'); let panelOpen = false, panelFrom = null, ixOpen = false;
 // A project whose write-up Kay approved in the Studio (merge/writeups.js) opens as its case study; the others keep the copy in content.js.
 // ?drafts on localhost shows every Studio draft instead, approved or not, for checking them in the real panel.
 const DRAFTS = { on: new URLSearchParams(location.search).has('drafts') && /^(localhost|127\.0\.0\.1)$/.test(location.hostname), w: {}, lib: null, icons: null };
@@ -277,7 +278,7 @@ function openPanel(pi, from) { if (panelOpen) settlePanel(); const p = PIECES[pi
       fly(a, { left: b.left - dx, top: b.top, width: b.width, height: b.height }, s0, 0.9, () => { tgt.style.opacity = ''; }, cross);
       if (cross) gsap.fromTo(tgt, { opacity: 0 }, { opacity: 1, duration: 0.35, delay: 0.9, ease: 'power1.in' });
       flownFrom = s0; s0.closest('figure').classList.add('away'); tgt.style.opacity = '0'; } }   // after fly(): a flight it cut short has already sent its object home
-  panel.classList.add('open'); panel.inert = false; panel.setAttribute('aria-hidden', 'false'); panelScrim.classList.add('on'); panelOpen = true; panel.scrollTop = 0; modalBg(true);
+  panel.classList.add('open'); panel.inert = false; panel.setAttribute('aria-hidden', 'false'); panelScrim.classList.add('on'); panelOpen = true; panel.scrollTop = 0; modalBg(true); if (ixOpen) ixUnder(true); if (p.slug) setHash('work/' + p.slug);
   clearTimeout(PW.t); panelGrip.hidden = false; void panelGrip.offsetWidth; panelGrip.classList.add('on'); panelGrip.setAttribute('aria-valuenow', Math.round(panelFrac() * 100));   // the grip fades in once the panel is in
   markSeen(pi);                                                   // after panelOpen: its achievements wait for the close (the panel would cover them)
   panelInner.querySelector('.obj-in')?.classList.remove('blk');               // the cover the object lands in holds still
@@ -290,9 +291,9 @@ function closePanel() { if (!panelOpen) return; panelOpen = false;
     // the room's own object flies home (not the cover it may have dissolved into), from wherever it is now
     if (b && b.width > 4 && b.bottom > 0 && b.top < vh) { if (tgt) gsap.killTweensOf(tgt); fly(b, a, back, 0.75, home); if (tgt) tgt.style.opacity = '0'; }
     else { if (flight) { const f = flight; flight = null; f.tw.kill(); f.el.remove(); } home(); } }
-  panel.classList.remove('open'); panel.inert = true; panel.setAttribute('aria-hidden', 'true'); panelScrim.classList.remove('on'); modalBg(false); lenis.start(); if (panelFrom) panelFrom.focus({ preventScroll: true });
+  panel.classList.remove('open'); panel.inert = true; panel.setAttribute('aria-hidden', 'true'); panelScrim.classList.remove('on'); if (ixOpen) ixUnder(false); else { modalBg(false); lenis.start(); } setHash(ixOpen ? 'work' : ''); if (panelFrom) panelFrom.focus({ preventScroll: true });
   gripEnd(); panelGrip.classList.remove('on'); clearTimeout(PW.t); PW.t = setTimeout(() => { if (!panelOpen) panelGrip.hidden = true; }, 320);
-  setTimeout(() => { if (!toastT && !panelOpen) toastNext(); }, 450); }
+  setTimeout(() => { if (!toastT && !panelOpen && !ixOpen) toastNext(); }, 450); }
 document.querySelectorAll('.card .in, .slide .in').forEach((el) => { const pi = +el.closest('[data-p]').dataset.p; el.addEventListener('click', () => openPanel(pi, el)); el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPanel(pi, el); } }); });
 panel.inert = true; $('panel-close').addEventListener('click', closePanel); panelScrim.addEventListener('click', closePanel);
 panelInner.addEventListener('click', (e) => {
@@ -301,19 +302,51 @@ panelInner.addEventListener('click', (e) => {
     if (panel.scrollTop > y || v.classList.contains('wu-more')) panel.scrollTo({ top: y, behavior: 'smooth' }); return; }
   const a = e.target.closest('a[href^="#wu-"]'); if (!a) return;   // a write-up's process strip and skills jump inside the panel
   e.preventDefault(); panelInner.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePanel(); });
+window.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (panelOpen) closePanel(); else if (ixOpen) closeIndex(); });
+// ───────────────────────── the Work index (Kay, 2026-11-23: she picked "C", the directory by floor) ─────────────────────────
+// The building's directory: every project on its floor, with a small picture, its name and its outcome. Work in the nav opens it: a sheet from
+// the left like the panel, the tiger still in view. A row opens that project's panel over it (the picture flies in like a room's object) and
+// closing the panel comes back to the sheet. Each row is a real link, #work/<slug>, so every project has an address of its own; #work is the
+// sheet's. The address follows what is open (replaceState: no history entries). A link followed from outside opens once the opening has ended.
+const ix = $('ix'), ixInner = $('ix-inner'), ixScrim = $('ix-scrim'); let ixFrom = null, hashWait = decodeURIComponent(location.hash.slice(1));
+const setHash = (h) => { if (STUDIO) return; try { history.replaceState(null, '', h ? '#' + h : location.pathname + location.search); } catch (e) { /* file:// */ } };
+const ixUnder = (on) => { ix.classList.toggle('under', on); ix.inert = on; };   // under an open panel: faded, not moved, so the picture flies home to its row
+{ const L = COPY.index;
+  ixInner.innerHTML = `<div class="ix-head"><h2 id="ix-title">${L.title}</h2><span class="mono">${ptl(L.count, { n: NP, f: SECTIONS.length })}</span></div>
+    ${SECTIONS.map((sec, si) => `<section class="ix-floor" style="--i:${si}"><h3 class="ix-fl"><span class="no">${sec.num}</span><span class="nm mono">${sec.title}</span></h3>
+      <ul>${sec.pieces.map((pi) => { const p = PIECES[pi], src = artSrc(p), ai = sec.id !== 'ai' && aiOf(p).length;
+        return `<li><a class="ix-row" href="#work/${p.slug || pi}" data-p="${pi}"><figure class="${sec.deck ? 'pic' : 'cut'}">${src ? `<img src="${src}" alt="" loading="lazy">` : `<svg viewBox="0 0 200 140" aria-hidden="true">${SIL[p.sil]}</svg>`}</figure>
+          <span class="nm">${p.name}</span><span class="out">${p.outcome || p.desc || ''}</span><span class="meta mono">${ai ? `<span class="ai"><i aria-hidden="true"></i>${L.ai}</span>` : ''}<span>${p.year}</span></span></a></li>`; }).join('')}</ul></section>`).join('')}
+    <div class="ix-foot"><a class="mono" href="#" id="ix-ladder">↓ ${L.ladder}</a><span class="mono esc">${L.close}</span></div>`; }
+function openIndex(from) { if (ixOpen || panelOpen || ENTRY.phase !== 'done') return; ixOpen = true; ixFrom = from || null;
+  ix.classList.remove('under'); ix.classList.add('open'); ix.inert = false; ix.setAttribute('aria-hidden', 'false'); ixScrim.classList.add('on'); document.documentElement.classList.add('ix-on');
+  ix.scrollTop = 0; modalBg(true); lenis.stop(); setHash('work'); setTimeout(() => { if (ixOpen && !panelOpen) $('ix-close').focus({ preventScroll: true }); }, 50); }
+function closeIndex() { if (!ixOpen) return; ixOpen = false; ix.classList.remove('open', 'under'); ix.inert = true; ix.setAttribute('aria-hidden', 'true'); ixScrim.classList.remove('on'); document.documentElement.classList.remove('ix-on');
+  modalBg(false); lenis.start(); setHash(''); if (ixFrom) ixFrom.focus({ preventScroll: true }); ixFrom = null;
+  setTimeout(() => { if (!toastT && !panelOpen && !ixOpen) toastNext(); }, 450); }
+// an address: "work" = the index, "work/<slug>" = that project's panel over the index (closing it leaves the reader among the rest of the work)
+function goHash(h) { const m = /^work(?:\/(.+))?$/.exec(h || ''); if (!m || ENTRY.phase !== 'done') return;
+  const pi = m[1] ? PIECES.findIndex((p) => p.slug === m[1]) : -1;
+  if (!ixOpen && !panelOpen) openIndex(null);
+  if (pi >= 0) openPanel(pi, ix.querySelector(`.ix-row[data-p="${pi}"]`)); }
+ix.inert = true; $('ix-close').addEventListener('click', closeIndex); ixScrim.addEventListener('click', closeIndex);
+ixInner.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;          // a new tab is the link's own business
+  const row = e.target.closest('.ix-row'); if (row) { e.preventDefault(); openPanel(+row.dataset.p, row); return; }
+  if (e.target.closest('#ix-ladder')) { e.preventDefault(); closeIndex(); REW.autoUntil = performance.now() / 1000 + 1.9; lenis.scrollTo('#title0', { duration: 1.6, easing: (t) => 1 - Math.pow(1 - t, 4) }); } });
+document.querySelector('.nav a[data-ix]')?.addEventListener('click', (e) => { e.preventDefault(); openIndex(e.currentTarget); });
+window.addEventListener('hashchange', () => goHash(decodeURIComponent(location.hash.slice(1))));
 // the screen's own controls (floor 03): ← → keys, horizontal wheel / trackpad, drag — each maps onto page scroll, which drives the strip
 const deckStrip = deckIdx >= 0 ? $('deck-strip') : null;
 let deckLive = false; deckEl.inert = true;                        // nothing on a black screen can be hovered, clicked or tabbed to
 let deskOn = false;                                               // the desktop is up (the previews closed): no slide controls
-function deckLock() { const v = panelOpen || !deckLive; if (deckEl.inert !== v) deckEl.inert = v; }
+function deckLock() { const v = panelOpen || ixOpen || !deckLive; if (deckEl.inert !== v) deckEl.inert = v; }
 if (deckIdx >= 0) { const lo = () => world.hold.s0 * vh, hi = () => (world.hold.s0 + world.hold.len) * vh;
   const toSlide = (k) => (REW.autoUntil = performance.now() / 1000 + 1.2, lenis.scrollTo((world.hold.s0 + clamp(k, 0, world.hold.len)) * vh, { duration: 0.9, easing: (t) => 1 - Math.pow(1 - t, 4) }));
   // Tab between previews: the browser would scroll the overflow-hidden box itself; keep it still and bring the focused preview round
   deckEl.addEventListener('scroll', (e) => { const el = e.target; if (el.scrollLeft || el.scrollTop) { el.scrollLeft = 0; el.scrollTop = 0; } }, true);
   deckEl.addEventListener('focusin', (e) => { const sl = e.target.closest?.('.slide'); if (sl && !panelOpen && e.target.matches(':focus-visible')) toSlide(+sl.dataset.j); });   // keyboard focus only: a click opens it where it is
   const cur = () => Math.round(scroll / vh - world.hold.s0);
-  window.addEventListener('keydown', (e) => { if (!T.deckOn || panelOpen || deskOn) return; if (e.key === 'ArrowRight') { e.preventDefault(); toSlide(cur() + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); toSlide(cur() - 1); } });
+  window.addEventListener('keydown', (e) => { if (!T.deckOn || panelOpen || ixOpen || deskOn) return; if (e.key === 'ArrowRight') { e.preventDefault(); toSlide(cur() + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); toSlide(cur() - 1); } });
   deckEl.addEventListener('wheel', (e) => { if (deskOn || Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 2) return; e.preventDefault(); lenis.scrollTo(clamp((lenis.targetScroll ?? scroll) + e.deltaX * 1.5, lo(), hi())); }, { passive: false });
   let drag = null;
   deckEl.addEventListener('pointerdown', (e) => { if (e.button !== 0 || panelOpen || deskOn) return; drag = { x: e.clientX, s: scroll, moved: false, id: e.pointerId }; });
@@ -850,7 +883,7 @@ function glance(yaw, pitch) { const g = TIGER.glance; gsap.killTweensOf(T.glance
 const ray = new THREE.Raycaster(); let hoverTiger = false; const clickNdc = new THREE.Vector2();
 // click the tiger: the paper and window sections sit over the canvas, so listen on the window and cast from the click itself
 // (this also makes a tap work on phones, where there is no hover to rely on)
-const pokeTiger = (e) => { if (ENTRY.phase !== 'done') { entryPoke(); return; } if (panelOpen || !T.inWorld) return;
+const pokeTiger = (e) => { if (ENTRY.phase !== 'done') { entryPoke(); return; } if (panelOpen || ixOpen || !T.inWorld) return;
   if (e.target?.closest?.('a, button, .card .in, .slide .in, .nav, .panel, #panel-scrim, #deck, #talents, #wardrobe')) return;
   clickNdc.set((e.clientX / vw) * 2 - 1, -((e.clientY / vh) * 2 - 1)); ray.setFromCamera(clickNdc, camera); if (!ray.intersectObject(tigerHit).length) { if (T.menu) talents(false); if (T.wmenu) wardrobe(false); return; }
   if (GT.ready && state === 'sit' && T.sit > 0.8) { talents(!T.menu); return; }                    // on the meadow: the talent show
@@ -1118,7 +1151,7 @@ function applyWear() { if (!GT.ready) return; for (const w of WEAR) if (w.src) w
 // ───────────────────────── The visitor's reward (G3): a nod when you stay on a project, a look-away when you rush past ─────────────────────────
 const REW = { cur: null, pi: -1, still: 0, said: false, nodded: new Set(), rushed: null, lastRush: -99, autoUntil: 0 };
 function rewardW() { const R = T.rew; if (!R) return 0; const d = GT.dur[R.kind === 'nod' ? 'nodHead' : 'lookHead'] || 1; return smooth(Math.min(1, R.t / 0.3)) * (1 - smooth(seg(R.t, [d - 0.45, d - 0.05]))); }
-function rewardFrame(dt, t) { const L = REW.cur, pi = L ? +L.el.dataset.p : -1, still = Math.abs(vel) < 25 && !panelOpen;
+function rewardFrame(dt, t) { const L = REW.cur, pi = L ? +L.el.dataset.p : -1, still = Math.abs(vel) < 25 && !panelOpen && !ixOpen;
   if (pi !== REW.pi) { REW.pi = pi; REW.still = 0; REW.said = false; } else if (L && still) REW.still += dt; else REW.still = 0;
   if (T.rew) { T.rew.t += dt; if (T.rew.t >= (GT.dur[T.rew.kind === 'nod' ? 'nodHead' : 'lookHead'] || 1)) T.rew = null; }
   const can = GT.ready && !!GT.act.nodHead && state === 'climb' && !T.rew && !T.perf && ENTRY.phase === 'done';
@@ -1173,6 +1206,7 @@ if (ENTRY.phase !== 'done') lockPage(true);
 function entryChrome() { if (ENTRY.chrome) return; ENTRY.chrome = true; document.documentElement.classList.add('chrome');
   const sc = texts.find((x) => x.el.id === 'h-scroll'); if (sc) setTimeout(() => sc.reveal(), QUIET ? 0 : 900); }
 function entryDone() { ENTRY.phase = 'done'; ENTRY.k = 1; ENTRY.light = 1; ENTRY.lamp = 1; document.documentElement.classList.add('entering', 'entered', 'entry-ready'); lockPage(false); lenis.start(); entryChrome(); tcard.classList.add('gone');
+  if (hashWait) { const h = hashWait; hashWait = ''; setTimeout(() => goHash(h), QUIET ? 0 : 900); }   // #work, #work/<slug>: the index, or a project's panel, opens by itself
   if (!QUIET && !REDUCE) T.nod = OP.nod;
   if (PROG.back && !QUIET) setTimeout(() => { say(PL.quips.back, 3); const lf = SECTIONS.find((x) => x.id === PROG.lastFloor); if (lf) toast(ptl(PL.ach.back, { f: lf.num })); }, 900); }
 window.addEventListener('wheel', entryPoke, { passive: true });
@@ -1287,7 +1321,7 @@ function dlgInit() { DLG.nodes = parseScript(COPY.intro.script); DLG.visited.cle
 dlgInit();
 dlgOpts.addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) dlgPick(+b.dataset.i); });
 const dlgOnScreen = () => { const r = dlgEl.getBoundingClientRect(); return r.top < vh * 0.85 && r.bottom > vh * 0.15; };
-window.addEventListener('keydown', (e) => { if (!/^[1-9]$/.test(e.key) || e.metaKey || e.ctrlKey || e.altKey || panelOpen || T.menu || T.wmenu || ENTRY.phase !== 'done') return;
+window.addEventListener('keydown', (e) => { if (!/^[1-9]$/.test(e.key) || e.metaKey || e.ctrlKey || e.altKey || panelOpen || ixOpen || T.menu || T.wmenu || ENTRY.phase !== 'done') return;
   if (/^(input|textarea|select)$/i.test(e.target?.tagName) || !dlgOnScreen()) return; e.preventDefault(); dlgPick(+e.key - 1); });
 const tigerLoad = loadTiger();
 
@@ -1345,7 +1379,7 @@ function inkFrame(s, landed) { const top = darkAt(50, s), bottom = darkAt(vh - 3
 // in a dark room the nav is paper-coloured; where an open panel or the computer's screen (both paper) lies under one of its parts,
 // that part goes back to ink (the parts' boxes are measured on resize; the deck's is the one laid over the glass this frame)
 const navParts = [...document.querySelectorAll('.nav .brand, .nav .links, .nav .right')];
-function navOnPaper() { const pw = panelOpen ? panel.offsetWidth : 0, dk = T.deckOn ? T.deckBox : null;
+function navOnPaper() { const pw = panelOpen ? panel.offsetWidth : ixOpen ? ix.offsetWidth : 0, dk = T.deckOn ? T.deckBox : null;
   navParts.forEach((el, i) => { const r = R.nav?.[i]; const on = !!r && r.w > 0 && (pw > r.x + 4 || (!!dk && dk.y < r.y + r.h && dk.y + dk.h > r.y && dk.x < r.x + r.w && dk.x + dk.w > r.x));
     if (el._paper !== on) { el._paper = on; el.classList.toggle('on-paper', on); } }); }
 // B2: the lift's display, bottom left: the floor number rolls like an elevator's (on time, as the camera passes each slab behind the
@@ -1449,7 +1483,7 @@ function frame(now) {
   if (Math.abs(nearestA) > 0.5) activeCat = null;
 
   // ── head layers: glance (Laurens timing) + hover look-back + idle bits
-  const hoverLook = (hoverTiger || panelOpen) && state === 'climb' ? 1 : 0; T.hover.y += ((hoverLook ? 1.8 : 0) - T.hover.y) * Math.min(1, dt * 6); T.hover.p += ((hoverLook ? 0.55 : 0) - T.hover.p) * Math.min(1, dt * 6);
+  const hoverLook = (hoverTiger || panelOpen || ixOpen) && state === 'climb' ? 1 : 0; T.hover.y += ((hoverLook ? 1.8 : 0) - T.hover.y) * Math.min(1, dt * 6); T.hover.p += ((hoverLook ? 0.55 : 0) - T.hover.p) * Math.min(1, dt * 6);
   // A3: once the world is open the tiger looks down the ladder twice — this way — and back at you (fades as soon as you scroll)
   T.nod = Math.max(0, T.nod - dt); const nu = T.nod > 0 ? 1 - T.nod / OP.nod : 0, nk = T.nod > 0 ? 1 - seg(s, [0, 0.25]) : 0;
   const nodP = -0.55 * (bump(nu, 0.04, 0.4) + bump(nu, 0.46, 0.82)) * nk, nodY = 0.16 * bump(nu, 0.04, 0.82) * nk;
@@ -1526,9 +1560,9 @@ function frame(now) {
 
   // ── cursor
   const under = document.elementFromPoint(mx.x, mx.y);
-  ray.setFromCamera(new THREE.Vector2(mouse.x, -mouse.y), camera); hoverTiger = inWorld && mouse.seen && ray.intersectObject(tigerHit).length > 0; const overCard = !panelOpen && under?.closest?.('.card .in, .slide .in'); const overLink = under?.closest?.('a'); const overClose = under?.closest?.('#panel-close'); const overGrip = PW.drag || under?.closest?.('#panel-grip');
-  const hot = !!(overCard || overLink || overClose || overGrip || under?.closest?.('button:not(:disabled), [role="button"]') || (hoverTiger && !panelOpen)); if (hot !== T.pawHot) { T.pawHot = hot; cursor.classList.toggle('hot', hot); }   // the dot grows over anything clickable
-  setPill(ENTRY.phase !== 'done' ? '' : overGrip ? COPY.panel.resize : overClose ? COPY.panel.close : hoverTiger && !panelOpen ? (GT.ready && state === 'sit' ? 'talent show' : COPY.cursor.tiger) : overLink ? 'open' : overCard ? COPY.cursor.card : (scroll < vh * 0.4 && booted && !panelOpen ? 'scroll' : ''));
+  ray.setFromCamera(new THREE.Vector2(mouse.x, -mouse.y), camera); hoverTiger = inWorld && mouse.seen && ray.intersectObject(tigerHit).length > 0; const overCard = !panelOpen && under?.closest?.('.card .in, .slide .in'); const overLink = under?.closest?.('a'); const overClose = under?.closest?.('#panel-close, #ix-close'); const modal = panelOpen || ixOpen; const overGrip = PW.drag || under?.closest?.('#panel-grip');
+  const hot = !!(overCard || overLink || overClose || overGrip || under?.closest?.('button:not(:disabled), [role="button"]') || (hoverTiger && !modal)); if (hot !== T.pawHot) { T.pawHot = hot; cursor.classList.toggle('hot', hot); }   // the dot grows over anything clickable
+  setPill(ENTRY.phase !== 'done' ? '' : overGrip ? COPY.panel.resize : overClose ? COPY.panel.close : hoverTiger && !modal ? (GT.ready && state === 'sit' ? 'talent show' : COPY.cursor.tiger) : overLink ? 'open' : overCard ? COPY.cursor.card : (scroll < vh * 0.4 && booted && !modal ? 'scroll' : ''));
 
   tigerPoint(v3, false); v3.project(camera);
   window.__dbg = { s: +s.toFixed(3), state, glb: GT.ready, entry: ENTRY.phase, et: +ENTRY.t.toFixed(2), seen: seenN(), rew: T.rew ? T.rew.kind : null, still: +REW.still.toFixed(1), peek: +T.peek.toFixed(2), perf: T.perf ? T.perf.kind : null, walk: GT.walk ? [+GT.walk.y.toFixed(2), GT.walk.k, +GT.walk.score.toFixed(3)] : null, menu: T.menu, landed, aN: +nearestA.toFixed(3), inWindow, tiger: [+v3.x.toFixed(3), +v3.y.toFixed(3)], quipT: +T.quipT.toFixed(2), cam: camera.position.toArray().map((v) => +v.toFixed(2)), hips: rig.root.position.toArray().map((v) => +v.toFixed(2)), c: +cycleAt(rig.root.position.y).toFixed(3) };

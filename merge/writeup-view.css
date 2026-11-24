@@ -45,6 +45,13 @@
 .wu-more { appearance: none; background: none; border: 0; border-bottom: 1px solid currentColor; padding: 0 0 2px; margin: 40px 0 0; justify-self: start; font-family: inherit; font-size: 16px; line-height: 1.3; color: inherit; cursor: pointer; }
 .wu-more:hover { color: var(--wu-ink2); }
 .wu-more:focus-visible { outline: 2px solid var(--wu-ink); outline-offset: 4px; }
+/* its screens (pictures ticked "in the short version"): the outcome before the words, whole pictures at their own height */
+.wu-shots { grid-column: 1 / -1; padding-bottom: 30px; }
+.wu-shotgrid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px 22px; margin-top: 4px; }
+.wu-fig.shot { flex: 1 1 100%; min-width: min(100%, 260px); }
+.wu-fig.shot .fr { aspect-ratio: auto; background: none; display: block; }
+.wu-fig.shot img, .wu-fig.shot video { height: auto; box-shadow: 0 0 0 1px var(--wu-line); }
+.wu-fig.shot figcaption { margin-top: 10px; font-size: 14px; line-height: 1.38; color: var(--wu-ink); max-width: 44ch; }
 @container (min-width: 760px) {
   .wu-brief { grid-template-columns: 1fr 1fr; }
   .wu-brief .wu-more { grid-column: 1 / -1; }

@@ -6,7 +6,8 @@
       "year": "2025",
       "tags": "DSGN 308 · prototype",
       "desc": "A clip-on bubble level for barbells, built to improve your gym performances with leveled exercises.",
-      "take": ""
+      "take": "",
+      "outcome": "Clipped on in 2.5 s on average, no instructions"
     },
     "notipclip": {
       "name": "No-Tip-Clip",
@@ -14,7 +15,8 @@
       "year": "2024",
       "tags": "DTC · clinical",
       "desc": "An anti-tip caster for wheelchairs carrying halo-traction patients at Shriners Children’s.",
-      "take": ""
+      "take": "",
+      "outcome": "Built for $62.26 of a $150 budget"
     },
     "slidemaster": {
       "name": "Slide Master",
@@ -22,7 +24,8 @@
       "year": "2024",
       "tags": "DTC · wood",
       "desc": "A wheelchair-to-shower transfer board that uses sliding mechanism to prevent skin injury in patients.",
-      "take": ""
+      "take": "",
+      "outcome": "Worked across ages, body sizes and weights at the demo"
     },
     "gamejam": {
       "name": "Northwestern Game Jam",
@@ -31,7 +34,8 @@
       "tags": "game jam · Unity",
       "desc": "A horror game built in Unity: A college amateur exorcist hired to cleanse a haunted show home, only to uncover the unsettling story of its former resident.",
       "take": "",
-      "ai": "About 6,000 lines of our own C# on a horror template; props from Tripo."
+      "ai": "About 6,000 lines of our own C# on a horror template; props from Tripo.",
+      "outcome": "Two endings, demoed to four judges"
     },
     "giftme": {
       "name": "GiftMe",
@@ -48,7 +52,8 @@
       "tags": "client · motion",
       "desc": "Brand system for a Copenhagen brewery where most staff are neurodivergent",
       "take": "",
-      "ai": "I directed Claude to build the dot maker: over 350 prompts, 40 commits in July."
+      "ai": "I directed Claude to build the dot maker: over 350 prompts, 40 commits in July.",
+      "outcome": "Scan, make your dot, see it on the big screen"
     },
     "neighbors": {
       "name": "Neighbors",
@@ -80,7 +85,8 @@
       "year": "2025",
       "tags": "IEMS 313 · optimization",
       "desc": "Clustered 44 Austin ZIP areas to site vaccine distribution: k-medoids first, then two Gurobi integer programs.",
-      "take": "We handed back two answers and said which one to pick depending on what you care about."
+      "take": "We handed back two answers and said which one to pick depending on what you care about.",
+      "outcome": "44 ZIP areas, two answers at K = 2"
     },
     "alv": {
       "name": "CASE × Ama La Vida",
@@ -88,7 +94,8 @@
       "year": "2025",
       "tags": "consulting · pricing",
       "desc": "Pricing and retention strategy for a virtual career-coaching company, from five years of churn data.",
-      "take": "Members kept stepping down to cheaper plans. We raised the ceiling and rewarded staying up."
+      "take": "Members kept stepping down to cheaper plans. We raised the ceiling and rewarded staying up.",
+      "outcome": "69–83% of moves off monthly plans ended on the cheapest plan"
     },
     "yello": {
       "name": "CASE × Yello",
@@ -96,7 +103,8 @@
       "year": "2024",
       "tags": "consulting · partnerships",
       "desc": "Mapped the HR-tech landscape for a campus-recruiting platform and picked partners it could grow with.",
-      "take": "98.8% of the Fortune 500 already run an ATS. The opening isn’t displacement, it’s adjacency."
+      "take": "98.8% of the Fortune 500 already run an ATS. The opening isn’t displacement, it’s adjacency.",
+      "outcome": "Over 98.8% of the Fortune 500 already run an ATS"
     },
     "amg": {
       "name": "AMG-786",
@@ -104,7 +112,8 @@
       "year": "2024",
       "tags": "CIV_ENV 205 · Excel",
       "desc": "Financial analysis of a drug candidate: development costs, pricing, ten years of sales and NPV.",
-      "take": "“Proceed, but wary of Phase II.” I priced it against Wegovy, Mounjaro, Zepbound and Ozempic."
+      "take": "“Proceed, but wary of Phase II.” I priced it against Wegovy, Mounjaro, Zepbound and Ozempic.",
+      "outcome": "NPV $6.9–12.1 B on a $1.36 B investment"
     },
     "bike-caliper": {
       "name": "Nylon Bike Caliper",
@@ -112,7 +121,8 @@
       "year": "2026",
       "tags": "MECH_ENG 240 · NX",
       "desc": "Nylon rear brake caliper arms, 47.7% lighter on the second print, and a lesson in leverage.",
-      "take": "Lighter arms flexed more, but the hand force barely moved: only the lever ratio could fix that."
+      "take": "Lighter arms flexed more, but the hand force barely moved: only the lever ratio could fix that.",
+      "outcome": "115.0 g → 60.2 g (−47.7%)"
     },
     "peek-a-boo-house": {
       "name": "Peek-a-Boo House",
@@ -120,7 +130,8 @@
       "year": "2025",
       "tags": "CIV_ENV 385-1 · Revit",
       "desc": "A family house on a busy street that decides what passers-by get to see.",
-      "take": "The house peeks where the family gathers."
+      "take": "The house peeks where the family gathers.",
+      "outcome": "2,183 sq ft on three levels"
     },
     "apply-agent": {
       "name": "Apply Agent",
@@ -129,7 +140,8 @@
       "tags": "Claude Code · Next.js · Playwright",
       "desc": "An agent that runs my job search with me in the loop: it never invents a fact and never presses Submit.",
       "take": "An application that used to take about an hour now takes about fifteen minutes.",
-      "prompt": "Read CLAUDE.md, BUILD_SPEC.md and everything in context/."
+      "prompt": "Read CLAUDE.md, BUILD_SPEC.md and everything in context/.",
+      "outcome": "≈ 1 h → ≈ 15 min per application"
     },
     "reverie": {
       "name": "reverie",

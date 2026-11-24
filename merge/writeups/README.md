@@ -40,6 +40,8 @@ Pictures are always named by their published path, `assets/projects/<slug>/<file
     "text": "Paragraphs separated by a blank line. **bold**. Lines starting with '- ' become a list.",
     "layout": "text-media",          // text | text-media | media-text | gallery | full | quote | facts
     "media": [{ "src": "assets/projects/levelup/sketch-01.webp", "caption": "…", "kind": "sketch" }],
+    // optional per picture: "brief": true — it also opens the short version, under its caption (the Studio's “in the short version” tick);
+    //                       "w": 411 — a screenshot's own width in CSS px, so the short version shows it at its scale, not as a thumbnail
     // private (stripped from the public file):
     "draft": "Claude's text as first written — kept so we can see what Kay changed",
     "sources": [{ "label": "Final report §2", "file": "Final Deliverables/Final Report.gdoc", "id": "<drive id>" }],

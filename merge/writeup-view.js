@@ -55,14 +55,14 @@ function classesHTML(ids, lib) {
 let BASE = '', RESOLVE = null;                                     // RESOLVE: the online Studio turns private picture paths into blob URLs
 const url = (src) => (RESOLVE ? RESOLVE(src) : /^(https?:|data:|blob:|\/)/.test(src) ? src : BASE + src);
 
-function figHTML(m, cls = '') {
+function figHTML(m, cls = '', style = '') {
   if (!m?.src) return '';
   const cap = m.caption ? `<figcaption>${m.kind ? `<span class="kd">${esc(m.kind)}</span>` : ''}${esc(m.caption)}</figcaption>`
                         : m.kind ? `<figcaption><span class="kd">${esc(m.kind)}</span></figcaption>` : '';
   const isVideo = /\.(mp4|webm|mov)$/i.test(m.src);
   const media = isVideo ? `<video src="${esc(url(m.src))}" muted loop autoplay playsinline></video>`
                         : `<img src="${esc(url(m.src))}" alt="${esc(m.caption || m.kind || '')}" loading="lazy">`;
-  return `<figure class="wu-fig k-${esc(m.kind || 'photo')} ${cls}"><div class="fr">${media}</div>${cap}</figure>`;
+  return `<figure class="wu-fig k-${esc(m.kind || 'photo')} ${cls}"${style ? ` style="${esc(style)}"` : ''}><div class="fr">${media}</div>${cap}</figure>`;
 }
 
 export function stagesOf(p, lib) {
@@ -97,7 +97,7 @@ function blockHTML(b, stage, num, opts = {}) {
 
 // Two versions of a write-up (Kay, 2026-10-05): the short one — problem / solution / impact / tools, read in about 30 s — is what the panel
 // opens on; a tab switches to the whole process. `p.brief` holds the three texts (the tools are `p.software`); without it, only the process shows.
-const LABELS = { brief: 'In short', full: 'The whole process', problem: 'Problem', solution: 'Solution', ai: 'The AI decision', impact: 'Impact', tools: 'Tools', more: 'Read the whole process' };
+const LABELS = { brief: 'In short', full: 'The whole process', shots: 'What it looks like', problem: 'Problem', solution: 'Solution', ai: 'The AI decision', impact: 'Impact', tools: 'Tools', more: 'Read the whole process' };
 const BRIEF_KEYS = ['problem', 'solution', 'ai', 'impact'];   // `ai` (2026-11-11): one line on what the model does, what code does, what stays Kay's — only where AI shaped the design
 export const hasBrief = (p) => BRIEF_KEYS.some((k) => String(p?.brief?.[k] || '').trim());
 const words = (t) => (String(t || '').match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) || []).length;
@@ -142,7 +142,12 @@ export function renderWriteup(p, lib, icons, opts = {}) {
   const tab = (v, label, t) => `<button class="wu-tab" type="button" role="tab" id="wu-tab-${v}" aria-selected="${String(view === v)}" aria-controls="${v === 'brief' ? 'wu-brief' : 'wu-process'}" data-view="${v}">${esc(label)}<em>${t}</em></button>`;
   const tabs = withBrief ? `<div class="wu-tabs" role="tablist">${tab('brief', L.brief, brief ? tBrief : '—')}${tab('full', L.full, tFull)}</div>` : '';
   const bit = (k, html, cls = '') => `<div class="wu-bit ${cls}"><span class="wu-k">${esc(L[k])}</span>${html}</div>`;
+  // the outcome before the words (2026-11-19): pictures of the blocks marked `brief` (the Studio's "in the short version" tick) open the short
+  // version, each under its own caption. Like the texts, it only repeats the blocks: a picture that is in none of them cannot be here.
+  // A screenshot may carry `w`, its own width in CSS px: narrow ones then share a row and wide ones take a whole one, none shrunk to a thumbnail.
+  const shots = brief ? blocks.flatMap((b) => (b.media || []).filter((m) => m.src && m.brief)) : [];
   const briefHTML = !withBrief ? '' : `<section class="wu-brief" id="wu-brief" role="tabpanel" aria-labelledby="wu-tab-brief">
+      ${shots.length ? bit('shots', `<div class="wu-shotgrid">${shots.map((m) => figHTML({ ...m, kind: '' }, 'shot', +m.w > 0 ? `flex-basis:${Math.round(m.w * 0.88)}px;max-width:${Math.round(m.w * 1.4)}px` : '')).join('')}</div>`, 'wu-shots') : ''}
       ${brief ? BRIEF_KEYS.map((k) => String(br[k] || '').trim() ? bit(k, `<div class="wu-text">${mdLite(br[k])}</div>`) : '').join('')
               : `<div class="wu-bit wu-empty"><p class="wu-hint">No short version yet — the panel opens on the whole process. Problem, solution and impact go in the editor's “The short version”.</p></div>`}
       ${tools ? bit('tools', tools) : ''}
